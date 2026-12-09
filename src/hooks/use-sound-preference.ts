@@ -1,30 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback } from "react";
+import { useStoredBoolean } from "@/lib/local-store";
 
 const STORAGE_KEY = "sound-enabled";
 
 export function useSoundPreference() {
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    if (typeof window === "undefined") {
-      return true;
-    }
+  const [soundEnabled, setSoundEnabled] = useStoredBoolean(STORAGE_KEY, true);
 
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved !== "false";
-  });
-
-  const toggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      window.localStorage.setItem(STORAGE_KEY, String(next));
-      return next;
-    });
-  };
+  const toggleSound = useCallback(() => {
+    setSoundEnabled(!soundEnabled);
+  }, [setSoundEnabled, soundEnabled]);
 
   return {
     soundEnabled,
     toggleSound,
     setSoundEnabled,
   };
+}
+
+const AUTO_SPEAK_KEY = "auto-speak";
+
+/** Read each new word aloud as soon as its card appears (on by default). */
+export function useAutoSpeakPreference() {
+  const [autoSpeak, setAutoSpeak] = useStoredBoolean(AUTO_SPEAK_KEY, true);
+
+  return { autoSpeak, setAutoSpeak };
 }

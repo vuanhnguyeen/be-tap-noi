@@ -15,21 +15,17 @@ export function PronunciationButton({
   label = "Nghe",
   variant = "vietnamese",
 }: PronunciationButtonProps) {
-  const className = variant === "english"
-    ? "play-listen-button play-listen-button--english"
-    : "play-listen-button play-listen-button--vietnamese";
-
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className={className}
+      className={`listen-button listen-button--${variant}`}
       data-playing={isPlaying}
     >
-      <span className="play-listen-icon"><Volume2 aria-hidden="true" /></span>
-      <span>{label}</span>
-      <span className="play-sound-bars" aria-hidden="true"><i /><i /><i /></span>
+      <span className="listen-icon"><Volume2 aria-hidden="true" /></span>
+      <span className="listen-label">{label}</span>
+      <span className="sound-bars" aria-hidden="true"><i /><i /><i /></span>
     </button>
   );
 }

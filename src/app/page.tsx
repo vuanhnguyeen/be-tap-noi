@@ -1,47 +1,30 @@
-import { Hand, Heart, Star } from "lucide-react";
-import { AppHeader } from "@/components/app-header";
+import { Heart } from "lucide-react";
 import { HomeHeaderActions } from "@/components/home-header-actions";
+import { HomeMascot } from "@/components/home-mascot";
+import { SkyBackdrop } from "@/components/sky-backdrop";
 import { TopicGrid } from "@/components/topic-grid";
 import { TOPICS } from "@/data/topics";
 
+const TITLE = "Bé Tập Nói";
+
 export default function HomePage() {
   return (
-    <main className="home-playground">
-      <AppHeader
-        title="Bé Tập Nói"
-        subtitle="Bé học mỗi ngày, thêm nhiều điều hay"
-        leftSlot={
-          <div className="home-brand" aria-hidden="true">
-            <span className="home-brand-glow" />
-            <span className="home-brand-rainbow" />
-            <span className="home-brand-cloud" />
-            <span className="home-brand-smile" />
-            <Star className="home-brand-star" />
-            <span className="home-brand-dot home-brand-dot-one" />
-            <span className="home-brand-dot home-brand-dot-two" />
-          </div>
-        }
-        rightSlot={<HomeHeaderActions />}
-      />
+    <main className="screen home">
+      <SkyBackdrop />
 
-      <section className="home-discovery" aria-labelledby="home-heading">
-        <div className="home-welcome">
-          <span className="home-welcome-glow" aria-hidden="true" />
-          <div className="home-welcome-copy">
-            <span className="home-greeting"><Star size={16} aria-hidden="true" /> Chào bé yêu!</span>
-            <h2 id="home-heading">Hôm nay bé muốn<br /><span>khám phá gì nào?</span></h2>
-            <p><Hand size={18} aria-hidden="true" /> Chạm vào hình bé thích nhé!</p>
-          </div>
-          <div className="home-welcome-art" aria-hidden="true">
-            <span className="home-welcome-ring" />
-            <span className="home-cloud home-cloud-one" />
-            <span className="play-sun home-sun"><i /><i /><span /></span>
-            <Star className="home-welcome-star" />
-            <span className="home-cloud home-cloud-two" />
-            <span className="home-bubble home-bubble-one" />
-            <span className="home-bubble home-bubble-two" />
-          </div>
-        </div>
+      <header className="topbar">
+        <h1 className="rainbow-title" aria-label={TITLE}>
+          {TITLE.split("").map((letter, index) => (
+            <span key={index} aria-hidden="true" style={{ animationDelay: `${index * 90}ms` }}>
+              {letter === " " ? " " : letter}
+            </span>
+          ))}
+        </h1>
+        <HomeHeaderActions />
+      </header>
+
+      <section className="home-body" aria-label="Chọn chủ đề">
+        <HomeMascot />
         <TopicGrid topics={TOPICS} />
       </section>
 

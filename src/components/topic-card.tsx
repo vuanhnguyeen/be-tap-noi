@@ -1,36 +1,35 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Shapes } from "lucide-react";
+import { Shapes } from "lucide-react";
 import type { Topic } from "@/types/learning";
+import { TopicStars } from "@/components/topic-stars";
 
 type TopicCardProps = {
   topic: Topic;
+  index: number;
 };
 
-export function TopicCard({ topic }: TopicCardProps) {
+export function TopicCard({ topic, index }: TopicCardProps) {
   return (
     <Link
       href={`/hoc/${topic.slug}`}
-      aria-label={`Khám phá ${topic.name}`}
-      className="home-topic"
-      style={{ "--topic-accent": topic.themeColor } as CSSProperties}
+      aria-label={`Học ${topic.name}`}
+      className="topic-card"
+      style={{ "--topic-accent": topic.themeColor, "--i": index } as CSSProperties}
     >
-      <span className="home-topic-picture" aria-hidden="true">
-        <span className="home-topic-halo" />
+      <span className="topic-card-picture" aria-hidden="true">
+        <span className="topic-card-blob" />
         {topic.coverImage ? (
-          <Image src={topic.coverImage} alt="" width={128} height={128} className="home-topic-image" />
+          <Image src={topic.coverImage} alt="" width={140} height={140} className="topic-card-image" loading={index < 4 ? "eager" : "lazy"} />
         ) : topic.slug === "mau-sac" ? (
-          <span className="home-color-toys"><i /><i /><i /></span>
+          <span className="topic-card-image color-toys"><i /><i /><i /></span>
         ) : (
-          <Shapes className="home-topic-image" />
+          <Shapes className="topic-card-image" />
         )}
       </span>
-      <span className="home-topic-copy">
-        <span className="home-topic-title">{topic.name}</span>
-        <span className="home-topic-count">{topic.items.length} từ để khám phá</span>
-      </span>
-      <span className="home-topic-arrow" aria-hidden="true"><ArrowRight /></span>
+      <span className="topic-card-title">{topic.name}</span>
+      <TopicStars slug={topic.slug} total={topic.items.length} />
     </Link>
   );
 }

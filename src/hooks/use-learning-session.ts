@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useStoredString } from "@/lib/local-store";
 import type { LearningItem, LearningMode } from "@/types/learning";
 import {
   createRandomSession,
@@ -22,17 +23,12 @@ type UseLearningSessionResult = {
   next: () => void;
   previous: () => void;
   setMode: (mode: LearningMode) => void;
+  restart: () => void;
 };
 
 export function useLearningSession(items: LearningItem[]): UseLearningSessionResult {
-  const [mode, setModeState] = useState<LearningMode>(() => {
-    if (typeof window === "undefined") {
-      return "sequential";
-    }
-
-    const savedMode = window.localStorage.getItem(STORAGE_KEY);
-    return savedMode === "random" ? "random" : "sequential";
-  });
+  const [storedMode, setStoredMode] = useStoredString(STORAGE_KEY, "sequential");
+  const mode: LearningMode = storedMode === "random" ? "random" : "sequential";
   const [sequentialIndex, setSequentialIndex] = useState(0);
   const [randomState, setRandomState] = useState<RandomSessionState>(() => createRandomSession(items.length, 0));
 
@@ -43,8 +39,7 @@ export function useLearningSession(items: LearningItem[]): UseLearningSessionRes
   const currentItem = items[currentIndex] ?? items[0];
 
   const setMode = (nextMode: LearningMode) => {
-    setModeState(nextMode);
-    window.localStorage.setItem(STORAGE_KEY, nextMode);
+    setStoredMode(nextMode);
 
     if (nextMode === "random") {
       setRandomState(createRandomSession(items.length, currentIndex));
@@ -69,6 +64,11 @@ export function useLearningSession(items: LearningItem[]): UseLearningSessionRes
     setRandomState((prev) => previousRandom(prev));
   };
 
+  const restart = () => {
+    setSequentialIndex(0);
+    setRandomState(createRandomSession(items.length, 0));
+  };
+
   const progressLabel = `${currentIndex + 1} / ${items.length}`;
 
   return {
@@ -79,5 +79,6 @@ export function useLearningSession(items: LearningItem[]): UseLearningSessionRes
     next,
     previous,
     setMode,
+    restart,
   };
 }

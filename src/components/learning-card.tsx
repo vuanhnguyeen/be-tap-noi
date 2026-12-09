@@ -1,5 +1,6 @@
-import { Cloud, Flower2, Heart, Music2, Sparkles, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { LearningItem } from "@/types/learning";
+import { Burst } from "@/components/burst";
 import { LearningImage } from "@/components/learning-image";
 import { PronunciationButton } from "@/components/pronunciation-button";
 
@@ -11,6 +12,12 @@ type LearningCardProps = {
   isEnglishPlaying: boolean;
   onSpeak: () => void;
   onSpeakEnglish: () => void;
+  /** Which way the new card slides in. */
+  direction?: "next" | "previous";
+  /** Increments on every picture tap to fire a sparkle burst. */
+  burstKey?: number;
+  /** Increments when a new star is earned for this word. */
+  starKey?: number;
 };
 
 export function LearningCard({
@@ -21,50 +28,52 @@ export function LearningCard({
   isEnglishPlaying,
   onSpeak,
   onSpeakEnglish,
+  direction = "next",
+  burstKey = 0,
+  starKey = 0,
 }: LearningCardProps) {
   return (
-    <div className="play-card" data-playing={isPlaying}>
-      <Star className="play-deco play-deco-star-one" aria-hidden="true" />
-      <Flower2 className="play-deco play-deco-flower" aria-hidden="true" />
-      <Cloud className="play-deco play-deco-cloud" aria-hidden="true" />
-      <Heart className="play-deco play-deco-heart" aria-hidden="true" />
-      <Music2 className="play-deco play-deco-music" aria-hidden="true" />
-      <Sparkles className="play-deco play-deco-spark" aria-hidden="true" />
+    <div className="word-card" data-playing={isPlaying}>
       <button
         type="button"
         onClick={onSpeak}
         aria-label={`Phát âm ${item.speechText}`}
-        className="play-picture-button"
+        className="word-picture-button"
       >
-        <span className="play-picture-scene" data-pressed={isPressed}>
-          <span className="play-picture-halo" aria-hidden="true" />
-          <Star className="play-star play-star-one" aria-hidden="true" />
-          <Sparkles className="play-star play-star-two" aria-hidden="true" />
-          <span className="play-picture" key={item.id}><LearningImage item={item} /></span>
-          <span className="play-picture-shadow" aria-hidden="true" />
+        <span className="word-stage" data-pressed={isPressed} data-tapped={burstKey > 0}>
+          <span className="word-blob" aria-hidden="true" />
+          <span className="word-ring" aria-hidden="true" />
+          <span className="word-picture" key={item.id} data-direction={direction}>
+            <span className="word-picture-wiggle" key={burstKey}>
+              <LearningImage item={item} />
+            </span>
+          </span>
+          <Burst burstKey={burstKey} />
+          {starKey ? (
+            <span className="star-earned" key={`star-${starKey}`} aria-hidden="true">
+              <Star /> +1
+            </span>
+          ) : null}
+          <span className="word-tap-hint" aria-hidden="true">👆</span>
         </span>
-        <span className="play-word">{item.name}</span>
+        <span className="word-name" key={`name-${item.id}`}>{item.name}</span>
       </button>
-      <div className="play-listen">
-        <div className="play-listen-group">
-          <PronunciationButton
-            onClick={onSpeak}
-            isPlaying={isVietnamesePlaying}
-            ariaLabel={`Nghe tiếng Việt ${item.speechText}`}
-            label="Việt"
-            variant="vietnamese"
-          />
-          <PronunciationButton
-            onClick={onSpeakEnglish}
-            isPlaying={isEnglishPlaying}
-            ariaLabel={`Nghe tiếng Anh ${item.name}`}
-            label="Anh"
-            variant="english"
-          />
-        </div>
+      <div className="word-listen">
+        <PronunciationButton
+          onClick={onSpeak}
+          isPlaying={isVietnamesePlaying}
+          ariaLabel={`Nghe tiếng Việt ${item.speechText}`}
+          label="Tiếng Việt"
+          variant="vietnamese"
+        />
+        <PronunciationButton
+          onClick={onSpeakEnglish}
+          isPlaying={isEnglishPlaying}
+          ariaLabel={`Nghe tiếng Anh ${item.name}`}
+          label="English"
+          variant="english"
+        />
       </div>
-      <span className="play-ground play-ground-left" aria-hidden="true" />
-      <span className="play-ground play-ground-right" aria-hidden="true" />
     </div>
   );
 }

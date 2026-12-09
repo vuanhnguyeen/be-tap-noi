@@ -11,7 +11,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin", "vietnamese"],
-  weight: ["700", "800"],
+  weight: ["600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF9ED",
+  themeColor: "#8BD1FF",
   colorScheme: "light",
 };
 

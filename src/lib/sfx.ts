@@ -1,0 +1,102 @@
+"use client";
+
+/**
+ * Small, friendly sound effects synthesised with Web Audio:
+ * no extra files to download, and quiet enough not to drown out the voice.
+ */
+type Wave = OscillatorType;
+
+let context: AudioContext | null = null;
+
+function getContext(): AudioContext | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const AudioContextClass =
+    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+  if (!AudioContextClass) {
+    return null;
+  }
+
+  try {
+    context ??= new AudioContextClass();
+
+    if (context.state === "suspended") {
+      void context.resume();
+    }
+
+    return context;
+  } catch {
+    return null;
+  }
+}
+
+function tone(frequency: number, delay: number, duration: number, wave: Wave = "sine", volume = 0.14, slideTo?: number) {
+  const ctx = getContext();
+
+  if (!ctx) {
+    return;
+  }
+
+  const start = ctx.currentTime + delay;
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(frequency, start);
+
+  if (slideTo) {
+    oscillator.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+  }
+
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  oscillator.connect(gain).connect(ctx.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+export const sfx = {
+  /** Bubbly pop when a picture or toy is tapped. */
+  pop() {
+    tone(420, 0, 0.12, "sine", 0.16, 900);
+  },
+  /** Soft swish when moving to another card. */
+  swish() {
+    tone(260, 0, 0.14, "triangle", 0.06, 620);
+  },
+  /** A star was earned. */
+  twinkle() {
+    tone(1319, 0, 0.12, "triangle", 0.07);
+    tone(1760, 0.07, 0.16, "triangle", 0.06);
+  },
+  /** Right answer: rising happy arpeggio. */
+  yay() {
+    [523, 659, 784, 1047].forEach((frequency, index) => tone(frequency, index * 0.08, 0.24, "triangle", 0.12));
+  },
+  /** Wrong answer: gentle, never scary. */
+  oops() {
+    tone(392, 0, 0.16, "sine", 0.09, 330);
+    tone(330, 0.13, 0.2, "sine", 0.08, 294);
+  },
+  /** Finished a whole topic. */
+  fanfare() {
+    [523, 659, 784, 659, 784, 1047].forEach((frequency, index) =>
+      tone(frequency, index * 0.11, index === 5 ? 0.5 : 0.18, "triangle", 0.12),
+    );
+  },
+};
+
+/** True once the page has had a tap or key press, so audio may autoplay. */
+export function hasUserActivation(): boolean {
+  if (typeof navigator === "undefined") {
+    return false;
+  }
+
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return activation ? activation.hasBeenActive : true;
+}

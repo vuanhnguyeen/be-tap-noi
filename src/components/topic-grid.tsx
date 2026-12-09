@@ -7,8 +7,8 @@ type TopicGridProps = {
 
 export function TopicGrid({ topics }: TopicGridProps) {
   return (
-    <div className="home-topic-grid">
-      {topics.map((topic) => <TopicCard key={topic.id} topic={topic} />)}
+    <div className="topic-grid">
+      {topics.map((topic, index) => <TopicCard key={topic.id} topic={topic} index={index} />)}
     </div>
   );
 }
