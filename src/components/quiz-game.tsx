@@ -6,9 +6,10 @@ import type { LearningItem } from "@/types/learning";
 import { Burst } from "@/components/burst";
 import { LearningImage } from "@/components/learning-image";
 import { Mascot } from "@/components/mascot";
+import { GAME_GOAL, pickChoices } from "@/lib/game-round";
 import { hasUserActivation, sfx } from "@/lib/sfx";
 
-export const QUIZ_GOAL = 5;
+export const QUIZ_GOAL = GAME_GOAL;
 
 type Round = {
   id: number;
@@ -16,24 +17,8 @@ type Round = {
   options: number[];
 };
 
-function shuffle<T>(list: T[]): T[] {
-  const copy = [...list];
-
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-
-  return copy;
-}
-
 function makeRound(length: number, previousTarget: number | null, id: number): Round {
-  const all = Array.from({ length }, (_, index) => index);
-  const candidates = all.filter((index) => index !== previousTarget);
-  const target = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
-  const distractors = shuffle(all.filter((index) => index !== target)).slice(0, Math.min(2, length - 1));
-
-  return { id, target, options: shuffle([target, ...distractors]) };
+  return { id, ...pickChoices(length, previousTarget, 3) };
 }
 
 type QuizGameProps = {
@@ -44,14 +29,17 @@ type QuizGameProps = {
   stop: () => void;
   onCorrect: (item: LearningItem) => void;
   onGoal: () => void;
+  /** True while a celebration covers the game. */
+  paused?: boolean;
 };
 
 /** "Bé tìm hình": hear a word, tap the matching picture. No fail states — just try again. */
-export function QuizGame({ items, soundEnabled, isPlaying, play, stop, onCorrect, onGoal }: QuizGameProps) {
+export function QuizGame({ items, soundEnabled, isPlaying, play, stop, onCorrect, onGoal, paused = false }: QuizGameProps) {
   const [round, setRound] = useState<Round | null>(null);
   const [wrong, setWrong] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [score, setScore] = useState(0);
+  const [waitingForReplay, setWaitingForReplay] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   const target = round ? items[round.target] : undefined;
@@ -87,6 +75,20 @@ export function QuizGame({ items, soundEnabled, isPlaying, play, stop, onCorrect
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the round changes
   }, [round?.id]);
 
+  // The celebration was closed with "Chơi tiếp": start a fresh round now.
+  useEffect(() => {
+    if (!waitingForReplay || paused) {
+      return;
+    }
+
+    const id = window.setTimeout(() => {
+      setWaitingForReplay(false);
+      nextRound();
+    }, 0);
+
+    return () => window.clearTimeout(id);
+  }, [nextRound, paused, waitingForReplay]);
+
   useEffect(() => () => {
     if (timerRef.current) {
       window.clearTimeout(timerRef.current);
@@ -113,8 +115,11 @@ export function QuizGame({ items, soundEnabled, isPlaying, play, stop, onCorrect
 
       timerRef.current = window.setTimeout(() => {
         if (nextScore >= QUIZ_GOAL) {
+          // Hold here until the celebration is closed ("Chơi tiếp"), so nothing plays behind it.
           setScore(0);
+          setWaitingForReplay(true);
           onGoal();
+          return;
         }
 
         nextRound();

@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { BookOpen, ChevronDown, Gamepad2, SlidersHorizontal } from "lucide-react";
+import { Balloon, BookOpen, ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import type { Topic } from "@/types/learning";
 import { BackHomeButton } from "@/components/back-home-button";
+import { BalloonGame } from "@/components/balloon-game";
 import { Celebration } from "@/components/celebration";
 import { EmptyState } from "@/components/empty-state";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
 import { ModeSelector } from "@/components/mode-selector";
-import { QUIZ_GOAL, QuizGame } from "@/components/quiz-game";
+import { QuizGame } from "@/components/quiz-game";
+import { GAME_GOAL } from "@/lib/game-round";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -18,16 +20,19 @@ import { useLearningSession } from "@/hooks/use-learning-session";
 import { usePronunciation } from "@/hooks/use-pronunciation";
 import { useAutoSpeakPreference, useSoundPreference } from "@/hooks/use-sound-preference";
 import { useTopicStars } from "@/hooks/use-stars";
+import { useStoredString } from "@/lib/local-store";
 import { hasUserActivation, sfx } from "@/lib/sfx";
 
 type TopicLessonClientProps = {
   topic: Topic;
 };
 
-type Tab = "learn" | "play";
-type CelebrationKind = "topic" | "quiz" | null;
+type Tab = "learn" | "play" | "balloon";
+type CelebrationKind = "topic" | "quiz" | "balloon" | null;
 
 const SWIPE_THRESHOLD = 40;
+const TAB_STORAGE_KEY = "lesson-tab";
+const TABS: Tab[] = ["learn", "play", "balloon"];
 
 export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   const { soundEnabled, toggleSound } = useSoundPreference();
@@ -36,7 +41,10 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   const { play, playEnglish, stop, isPlaying, playingLanguage, isSupported } = usePronunciation();
   const stars = useTopicStars(topic.slug);
 
-  const [tab, setTab] = useState<Tab>("learn");
+  // Remembered across topics and visits: the child lands in the game they picked last.
+  const [storedTab, setStoredTab] = useStoredString(TAB_STORAGE_KEY, "learn");
+  const tab: Tab = TABS.includes(storedTab as Tab) ? (storedTab as Tab) : "learn";
+  const setTab = setStoredTab;
   const [isPressed, setIsPressed] = useState(false);
   const [notice, setNotice] = useState("");
   const [direction, setDirection] = useState<"next" | "previous">("next");
@@ -177,6 +185,25 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
     setTab(nextTab);
   };
 
+  const earnFromGame = (item: Topic["items"][number]) => {
+    if (stars.earn(item.id)) {
+      setStarKey((key) => key + 1);
+    }
+  };
+
+  const celebrateGame = (kind: "quiz" | "balloon") => {
+    setCelebration(kind);
+
+    if (soundEnabled) {
+      sfx.fanfare();
+    }
+  };
+
+  const openGame = (game: "play" | "balloon") => {
+    setCelebration(null);
+    setTab(game);
+  };
+
   const restartLearning = () => {
     stop();
     restart();
@@ -243,7 +270,10 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
           <BookOpen aria-hidden="true" /> Học từ
         </button>
         <button type="button" role="tab" aria-selected={tab === "play"} onClick={() => switchTab("play")}>
-          <Gamepad2 aria-hidden="true" /> Tìm hình
+          <Search aria-hidden="true" /> Tìm hình
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "balloon"} onClick={() => switchTab("balloon")}>
+          <Balloon aria-hidden="true" /> Bóng bay
         </button>
       </div>
 
@@ -270,25 +300,27 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               progress={seen.length / topic.items.length}
             />
           </>
-        ) : (
+        ) : tab === "play" ? (
           <QuizGame
             items={topic.items}
             soundEnabled={soundEnabled}
             isPlaying={isPlaying}
             play={play}
             stop={stop}
-            onCorrect={(item) => {
-              if (stars.earn(item.id)) {
-                setStarKey((key) => key + 1);
-              }
-            }}
-            onGoal={() => {
-              setCelebration("quiz");
-
-              if (soundEnabled) {
-                sfx.fanfare();
-              }
-            }}
+            onCorrect={earnFromGame}
+            paused={celebration !== null}
+            onGoal={() => celebrateGame("quiz")}
+          />
+        ) : (
+          <BalloonGame
+            items={topic.items}
+            soundEnabled={soundEnabled}
+            isPlaying={isPlaying}
+            play={play}
+            stop={stop}
+            onCorrect={earnFromGame}
+            paused={celebration !== null}
+            onGoal={() => celebrateGame("balloon")}
           />
         )}
 
@@ -325,23 +357,19 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
       {celebration ? (
         <Celebration
-          seed={sessionId + (celebration === "quiz" ? 101 : 3)}
+          seed={sessionId + (celebration === "quiz" ? 101 : celebration === "balloon" ? 211 : 3)}
           title={celebration === "topic" ? "Giỏi quá!" : "Siêu quá!"}
           message={
             celebration === "topic"
               ? `Bé đã xem hết ${topic.items.length} từ ${topic.name.toLowerCase()}!`
-              : `Bé tìm đúng ${QUIZ_GOAL} hình liền!`
+              : celebration === "quiz"
+                ? `Bé tìm đúng ${GAME_GOAL} hình liền!`
+                : `Bé bắt được ${GAME_GOAL} quả bóng!`
           }
           replayLabel={celebration === "topic" ? "Học lại" : "Chơi tiếp"}
           onReplay={celebration === "topic" ? restartLearning : () => setCelebration(null)}
-          onPlayGame={
-            celebration === "topic"
-              ? () => {
-                setCelebration(null);
-                setTab("play");
-              }
-              : undefined
-          }
+          onPlayGame={celebration !== "quiz" ? () => openGame("play") : undefined}
+          onPlayBalloons={celebration !== "balloon" ? () => openGame("balloon") : undefined}
         />
       ) : null}
     </main>

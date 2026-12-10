@@ -35,9 +35,30 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* No pinch-zoom or double-tap zoom: toddlers often press with several fingers.
+   Pan is still allowed so long pages scroll and cards swipe. */
+html {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-touch-callout: none;
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+a,
+img {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 :focus-visible {
@@ -269,8 +290,8 @@ body { color: var(--ink); background: #cdeeff; }
 .lesson-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .lesson-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  max-width: 440px; margin: 8px auto 14px; padding: 6px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  width: 100%; max-width: 560px; margin: 8px auto 14px; padding: 6px;
   border-radius: 999px; background: rgba(255, 255, 255, 0.7);
   box-shadow: inset 0 2px 0 rgba(59, 44, 74, 0.06);
 }
@@ -282,9 +303,11 @@ body { color: var(--ink); background: #cdeeff; }
 }
 .lesson-tabs button svg { width: 24px; height: 24px; stroke-width: 2.6; }
 .lesson-tabs button[aria-selected="true"] { color: #fff; transform: translateY(-2px); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
-.lesson-tabs button:first-child[aria-selected="true"] { background: var(--orange); box-shadow: 0 4px 0 var(--orange-edge); }
-.lesson-tabs button:last-child[aria-selected="true"] { background: var(--pink); box-shadow: 0 4px 0 var(--pink-edge); }
-.lesson-tabs button:last-child[aria-selected="false"] svg { animation: wiggle 2.4s ease-in-out infinite; }
+.lesson-tabs button:nth-child(1)[aria-selected="true"] { background: var(--orange); box-shadow: 0 4px 0 var(--orange-edge); }
+.lesson-tabs button:nth-child(2)[aria-selected="true"] { background: var(--pink); box-shadow: 0 4px 0 var(--pink-edge); }
+.lesson-tabs button:nth-child(3)[aria-selected="true"] { background: var(--blue); box-shadow: 0 4px 0 var(--blue-edge); }
+.lesson-tabs button:not(:first-child)[aria-selected="false"] svg { animation: wiggle 2.4s ease-in-out infinite; }
+.lesson-tabs button:nth-child(3)[aria-selected="false"] svg { animation-delay: 1.2s; }
 
 .lesson-body { display: flex; flex-direction: column; gap: 16px; max-width: 760px; margin: 0 auto; }
 
@@ -435,6 +458,88 @@ body { color: var(--ink); background: #cdeeff; }
 .quiz-score svg { width: 40px; height: 40px; stroke-width: 2; color: rgba(59, 44, 74, 0.25); fill: rgba(255, 255, 255, 0.85); transition: all 300ms var(--bounce); }
 .quiz-score svg[data-on="true"] { color: var(--sun-edge); fill: var(--sun); transform: scale(1.12) rotate(-8deg); animation: badge-pop 600ms var(--bounce); }
 
+/* ---------- Game: Bắt bóng bay ---------- */
+.balloons { display: flex; flex-direction: column; gap: 14px; }
+.balloons--loading { min-height: 520px; }
+.balloon-sky {
+  position: relative; height: clamp(380px, 58vh, 640px); overflow: hidden; isolation: isolate; container-type: size;
+  border-radius: 38px; border: 5px solid #fff;
+  background: linear-gradient(180deg, #a9dcff 0%, #d9f1ff 60%, #f3fbff 100%);
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--blue) 55%, var(--ink)), 0 22px 36px -22px rgba(59, 44, 74, 0.55);
+}
+.balloon-sky-cloud { position: absolute; z-index: -1; width: 120px; height: 36px; border-radius: 40px; background: #fff; opacity: 0.85; }
+.balloon-sky-cloud::before, .balloon-sky-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.balloon-sky-cloud::before { width: 54px; height: 54px; left: 16px; bottom: 12px; }
+.balloon-sky-cloud::after { width: 40px; height: 40px; left: 58px; bottom: 10px; }
+.balloon-sky-cloud--1 { top: 16%; left: 8%; }
+.balloon-sky-cloud--2 { top: 58%; right: 6%; transform: scale(0.75); }
+
+.balloon {
+  position: absolute; top: 100%; z-index: 1;
+  --bw: min(calc(108cqw / var(--lanes, 3)), 210px, 31cqh);
+  width: var(--bw); padding: 0; background: none; border: 0; cursor: pointer;
+  /* Lanes run edge to edge: first balloon touches the left side, last the right. */
+  left: calc(var(--bw) / 2 + var(--lane, 0) * (100cqw - var(--bw)) / (var(--lanes, 3) - 1)); transform: translateX(-50%);
+  animation: balloon-rise var(--rise) linear var(--rise-delay) infinite;
+}
+.balloon-sway {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  animation: balloon-sway var(--sway) ease-in-out infinite alternate;
+}
+.balloon-sway[data-wobble="true"] { animation: balloon-wobble 520ms ease both, balloon-sway var(--sway) ease-in-out 520ms infinite alternate; }
+.balloon-skin {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 0.84;
+  border-radius: 50% 50% 47% 47% / 56% 56% 44% 44%;
+  background:
+    radial-gradient(ellipse 14% 20% at 28% 24%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--balloon) 55%, #fff) 0%, var(--balloon) 52%, color-mix(in srgb, var(--balloon) 78%, #3b2c4a) 100%);
+  box-shadow: inset -8px -10px 0 rgba(59, 44, 74, 0.08);
+  transition: transform 160ms var(--bounce), opacity 200ms ease, filter 200ms ease;
+}
+.balloon-skin::after {
+  content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 12px; transform: translateX(-50%);
+  background: color-mix(in srgb, var(--balloon) 80%, #3b2c4a); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.balloon-window {
+  display: grid; place-items: center; width: 80%; aspect-ratio: 1; margin-bottom: 5%;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 0 rgba(59, 44, 74, 0.1);
+}
+.balloon-window .learning-image--tile { width: 90%; height: 90%; }
+.balloon-window .color-swatch--tile { width: 86%; border-width: 4px; }
+.balloon-string { width: 12%; height: auto; margin-top: 8px; overflow: visible; }
+.balloon-string path { fill: none; stroke: rgba(59, 44, 74, 0.45); stroke-width: 2; stroke-linecap: round; }
+.balloon:active .balloon-skin { transform: scale(0.94); }
+
+.balloon[data-state="wrong"] .balloon-skin { filter: grayscale(0.55) brightness(1.05); opacity: 0.6; }
+.balloons[data-solved="true"] .balloon { animation-play-state: paused; cursor: default; }
+.balloons[data-solved="true"] .balloon-sway { animation-play-state: paused; }
+.balloon[data-state="away"] { opacity: 0; transition: opacity 400ms ease 200ms; }
+.balloon[data-state="popped"] { z-index: 3; }
+.balloon[data-state="popped"] .balloon-skin { animation: balloon-burst 260ms ease-out forwards; }
+.balloon[data-state="popped"] .balloon-string { animation: string-fall 900ms ease-in forwards; }
+.balloon-prize {
+  position: absolute; top: 6%; left: 50%; display: grid; place-items: center; width: 80%; aspect-ratio: 1;
+  border-radius: 50%; background: #fff; border: 5px solid #b9f5d2;
+  box-shadow: 0 0 0 8px rgba(76, 215, 138, 0.35), 0 8px 0 var(--mint-edge);
+  animation: prize-pop 700ms var(--bounce) 120ms both;
+}
+.balloon-prize .learning-image--tile { width: 88%; height: 88%; }
+.balloon-prize .color-swatch--tile { width: 78%; }
+.balloon .burst { top: 38%; }
+
+/* Pops up from below, then stays fully inside the sky (balloons are ≤ 50% of its height) and fades out at the top. */
+@keyframes balloon-rise {
+  0% { top: 100%; opacity: 1; }
+  12% { top: 50%; }
+  90% { top: 2%; opacity: 1; }
+  100% { top: -6%; opacity: 0; }
+}
+@keyframes balloon-sway { from { transform: translateX(-8px) rotate(-4deg); } to { transform: translateX(8px) rotate(4deg); } }
+@keyframes balloon-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg) scale(0.96); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-6deg); } }
+@keyframes balloon-burst { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.25); opacity: 0.6; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes string-fall { to { transform: translateY(120px) rotate(25deg); opacity: 0; } }
+@keyframes prize-pop { from { opacity: 0; transform: translateX(-50%) scale(0.3); } to { opacity: 1; transform: translateX(-50%) scale(1.05); } }
+
 /* ---------- Colour friends (Màu sắc topic) ---------- */
 .color-swatch {
   position: relative; display: grid; place-items: center; border-radius: 50%;
@@ -509,6 +614,7 @@ body { color: var(--ink); background: #cdeeff; }
 .chunky-button--pink { background: var(--pink); box-shadow: 0 6px 0 var(--pink-edge); }
 .chunky-button--green { background: var(--mint); box-shadow: 0 6px 0 var(--mint-edge); }
 .chunky-button--blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-edge); }
+.chunky-button--orange { background: var(--orange); box-shadow: 0 6px 0 var(--orange-edge); }
 .chunky-button:active { transform: translateY(5px); box-shadow: none; }
 
 /* ---------- Parents' corner ---------- */
@@ -552,6 +658,9 @@ body { color: var(--ink); background: #cdeeff; }
   .star-badge { height: 46px; font-size: 19px; padding-right: 12px; }
   .star-badge svg { width: 32px; height: 32px; }
   .lesson .star-badge { display: none; }
+  .lesson-tabs { gap: 4px; padding: 5px; }
+  .lesson-tabs button { flex-direction: column; gap: 0; min-height: 58px; font-size: 15px; line-height: 1.1; }
+  .lesson-tabs button svg { width: 22px; height: 22px; }
   .lesson-title { padding-right: 14px; }
   .lesson-title img { width: 34px; height: 34px; }
   .hero-mascot { width: 104px; height: 104px; }
@@ -633,6 +742,9 @@ body { color: var(--ink); background: #cdeeff; }
 @media (prefers-reduced-motion: reduce) {
   .screen *, .screen *::before, .screen *::after, .celebrate *, .celebrate *::before { animation: none !important; transition: none !important; }
   .confetti-rain, .burst { display: none; }
+  .balloon { animation: none !important; }
+  .balloon[data-lane="0"], .balloon[data-lane="2"] { top: 10%; }
+  .balloon[data-lane="1"], .balloon[data-lane="3"] { top: 34%; }
 }
 
 /* ---------- Empty / not found ---------- */

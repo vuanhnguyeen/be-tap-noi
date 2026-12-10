@@ -60,10 +60,43 @@ function tone(frequency: number, delay: number, duration: number, wave: Wave = "
   oscillator.stop(start + duration + 0.02);
 }
 
+/** Short burst of filtered noise: the "pop!" of a balloon. */
+function noisePop(volume = 0.32) {
+  const ctx = getContext();
+
+  if (!ctx) {
+    return;
+  }
+
+  const length = Math.floor(ctx.sampleRate * 0.12);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < length; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 4);
+  }
+
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  filter.type = "bandpass";
+  filter.frequency.value = 1400;
+  filter.Q.value = 0.7;
+  gain.gain.value = volume;
+  source.buffer = buffer;
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start();
+}
+
 export const sfx = {
   /** Bubbly pop when a picture or toy is tapped. */
   pop() {
     tone(420, 0, 0.12, "sine", 0.16, 900);
+  },
+  /** A balloon bursts. */
+  balloonPop() {
+    noisePop();
+    tone(180, 0, 0.1, "sine", 0.12, 90);
   },
   /** Soft swish when moving to another card. */
   swish() {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { House, RotateCcw, Target } from "lucide-react";
+import { Balloon, House, RotateCcw, Search } from "lucide-react";
 import { ConfettiRain } from "@/components/burst";
 import { Mascot } from "@/components/mascot";
 
@@ -13,10 +13,11 @@ type CelebrationProps = {
   onReplay: () => void;
   replayLabel: string;
   onPlayGame?: () => void;
+  onPlayBalloons?: () => void;
 };
 
 /** Big "you did it!" moment at the end of a topic or after a game streak. */
-export function Celebration({ title, message, seed, onReplay, replayLabel, onPlayGame }: CelebrationProps) {
+export function Celebration({ title, message, seed, onReplay, replayLabel, onPlayGame, onPlayBalloons }: CelebrationProps) {
   const primaryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -36,12 +37,22 @@ export function Celebration({ title, message, seed, onReplay, replayLabel, onPla
         <div className="celebrate-actions">
           {onPlayGame ? (
             <button type="button" ref={primaryRef} className="chunky-button chunky-button--pink" onClick={onPlayGame}>
-              <Target aria-hidden="true" /> Chơi tìm hình
+              <Search aria-hidden="true" /> Chơi tìm hình
+            </button>
+          ) : null}
+          {onPlayBalloons ? (
+            <button
+              type="button"
+              ref={onPlayGame ? undefined : primaryRef}
+              className="chunky-button chunky-button--orange"
+              onClick={onPlayBalloons}
+            >
+              <Balloon aria-hidden="true" /> Bắt bóng bay
             </button>
           ) : null}
           <button
             type="button"
-            ref={onPlayGame ? undefined : primaryRef}
+            ref={onPlayGame || onPlayBalloons ? undefined : primaryRef}
             className="chunky-button chunky-button--green"
             onClick={onReplay}
           >
