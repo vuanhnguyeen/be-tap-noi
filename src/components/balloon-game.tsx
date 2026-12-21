@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Star, Volume2 } from "lucide-react";
-import type { LearningItem } from "@/types/learning";
+import type { CSSProperties } from "react";
 import { Burst } from "@/components/burst";
+import { GamePrompt, GameScore } from "@/components/game-parts";
 import { LearningImage } from "@/components/learning-image";
-import { Mascot } from "@/components/mascot";
-import { GAME_GOAL, pickChoices, shuffle } from "@/lib/game-round";
-import { hasUserActivation, sfx } from "@/lib/sfx";
+import { type TapGameProps, useTapGame } from "@/hooks/use-tap-game";
+import { pickChoices, shuffle } from "@/lib/game-round";
+import { sfx } from "@/lib/sfx";
 
 const BALLOON_COLORS = ["#FF6B6B", "#FFA62B", "#FFD43B", "#4CD78A", "#5AB2FF", "#A98BFF", "#FF86BE"];
 const BALLOON_COUNT = 4;
@@ -48,128 +47,22 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
   };
 }
 
-type BalloonGameProps = {
-  items: LearningItem[];
-  soundEnabled: boolean;
-  isPlaying: boolean;
-  play: (item: LearningItem) => Promise<void>;
-  stop: () => void;
-  onCorrect: (item: LearningItem) => void;
-  onGoal: () => void;
-  /** True while a celebration covers the game. */
-  paused?: boolean;
-};
-
 /**
  * "Bắt bóng bay": pictures float up inside balloons. Hear the word, pop the right balloon.
  * Wrong balloons just wobble and keep floating — there is no way to lose.
  */
-export function BalloonGame({ items, soundEnabled, isPlaying, play, stop, onCorrect, onGoal, paused = false }: BalloonGameProps) {
-  const [round, setRound] = useState<Round | null>(null);
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [wobble, setWobble] = useState<{ index: number; key: number } | null>(null);
-  const [solved, setSolved] = useState(false);
-  const [score, setScore] = useState(0);
-  const [waitingForReplay, setWaitingForReplay] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  const target = round ? items[round.target] : undefined;
-
-  const say = useCallback(
-    (item: LearningItem | undefined, delay = 0) => {
-      if (!item || !soundEnabled) {
-        return;
-      }
-
-      window.setTimeout(() => void play(item), delay);
+export function BalloonGame(props: TapGameProps) {
+  const { items, isPlaying } = props;
+  const { round, target, wrong, wobble, solved, score, say, choose: tapBalloon } = useTapGame({
+    ...props,
+    makeRound,
+    successSound: () => {
+      sfx.balloonPop();
+      window.setTimeout(() => sfx.yay(), 160);
     },
-    [play, soundEnabled],
-  );
-
-  const nextRound = useCallback(() => {
-    setRound((previous) => makeRound(items.length, previous?.target ?? null, (previous?.id ?? 0) + 1));
-    setWrong([]);
-    setWobble(null);
-    setSolved(false);
-  }, [items.length]);
-
-  useEffect(() => {
-    const id = window.setTimeout(nextRound, 0);
-    return () => window.clearTimeout(id);
-  }, [nextRound]);
-
-  useEffect(() => {
-    if (round && hasUserActivation()) {
-      say(items[round.target], 400);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the round changes
-  }, [round?.id]);
-
-  // The celebration was closed with "Chơi tiếp": start a fresh round now.
-  useEffect(() => {
-    if (!waitingForReplay || paused) {
-      return;
-    }
-
-    const id = window.setTimeout(() => {
-      setWaitingForReplay(false);
-      nextRound();
-    }, 0);
-
-    return () => window.clearTimeout(id);
-  }, [nextRound, paused, waitingForReplay]);
-
-  useEffect(() => () => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current);
-    }
-  }, []);
-
-  const tapBalloon = (itemIndex: number) => {
-    if (!round || solved || !target) {
-      return;
-    }
-
-    if (itemIndex === round.target) {
-      setSolved(true);
-      stop();
-
-      if (soundEnabled) {
-        sfx.balloonPop();
-        window.setTimeout(() => sfx.yay(), 160);
-      }
-
-      say(target, 650);
-      onCorrect(target);
-      const nextScore = score + 1;
-      setScore(nextScore);
-
-      timerRef.current = window.setTimeout(() => {
-        if (nextScore >= GAME_GOAL) {
-          // Hold here until the celebration is closed ("Chơi tiếp"), so nothing plays behind it.
-          setScore(0);
-          setWaitingForReplay(true);
-          onGoal();
-          return;
-        }
-
-        nextRound();
-      }, 2300);
-      return;
-    }
-
-    setWobble((current) => ({ index: itemIndex, key: (current?.key ?? 0) + 1 }));
-
-    if (!wrong.includes(itemIndex)) {
-      setWrong((list) => [...list, itemIndex]);
-    }
-
-    if (soundEnabled) {
-      sfx.oops();
-    }
-
-    say(target, 420);
-  };
+    sayAgainAfter: 650,
+    showAnswerFor: 2300,
+  });
 
   if (!round || !target) {
     return <div className="balloons balloons--loading" aria-hidden="true" />;
@@ -177,20 +70,15 @@ export function BalloonGame({ items, soundEnabled, isPlaying, play, stop, onCorr
 
   return (
     <div className="balloons" data-solved={solved}>
-      <div className="quiz-prompt">
-        <Mascot mood={solved ? "happy" : isPlaying ? "talking" : "idle"} className="quiz-mascot" />
-        <button
-          type="button"
-          className="quiz-ask"
-          onClick={() => say(target)}
-          aria-label={`Nghe lại: bé bắt bóng có ${target.name}`}
-          data-playing={isPlaying}
-        >
-          <span className="quiz-ask-label">{solved ? "Bụp! Bé bắt được rồi!" : "Bé bắt quả bóng có:"}</span>
-          <span className="quiz-ask-word">{target.name}</span>
-          <span className="quiz-ask-speaker"><Volume2 aria-hidden="true" /></span>
-        </button>
-      </div>
+      <GamePrompt
+        target={target}
+        solved={solved}
+        isPlaying={isPlaying}
+        askLabel="Bé bắt quả bóng có:"
+        solvedLabel="Bụp! Bé bắt được rồi!"
+        ariaVerb="bé bắt bóng có"
+        onReplay={() => say(target)}
+      />
 
       <div className="balloon-sky" key={round.id}>
         <span className="balloon-sky-cloud balloon-sky-cloud--1" aria-hidden="true" />
@@ -248,11 +136,7 @@ export function BalloonGame({ items, soundEnabled, isPlaying, play, stop, onCorr
         })}
       </div>
 
-      <div className="quiz-score" aria-label={`Đã bắt được ${score} trên ${GAME_GOAL} quả bóng`}>
-        {Array.from({ length: GAME_GOAL }, (_, index) => (
-          <Star key={index} aria-hidden="true" data-on={index < score} />
-        ))}
-      </div>
+      <GameScore score={score} label="Đã bắt được" unit="quả bóng" />
     </div>
   );
 }

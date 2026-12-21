@@ -60,15 +60,15 @@ function tone(frequency: number, delay: number, duration: number, wave: Wave = "
   oscillator.stop(start + duration + 0.02);
 }
 
-/** Short burst of filtered noise: the "pop!" of a balloon. */
-function noisePop(volume = 0.32) {
+/** Short burst of filtered noise: the "pop!" of a balloon, or a splash with a low filter. */
+function noisePop(volume = 0.32, filterType: BiquadFilterType = "bandpass", frequency = 1400, seconds = 0.12) {
   const ctx = getContext();
 
   if (!ctx) {
     return;
   }
 
-  const length = Math.floor(ctx.sampleRate * 0.12);
+  const length = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
 
@@ -79,8 +79,8 @@ function noisePop(volume = 0.32) {
   const source = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
-  filter.type = "bandpass";
-  filter.frequency.value = 1400;
+  filter.type = filterType;
+  filter.frequency.value = frequency;
   filter.Q.value = 0.7;
   gain.gain.value = volume;
   source.buffer = buffer;
@@ -97,6 +97,12 @@ export const sfx = {
   balloonPop() {
     noisePop();
     tone(180, 0, 0.1, "sine", 0.12, 90);
+  },
+  /** A fish is pulled out of the water: splash, then a bubbly "bloop". */
+  splash() {
+    noisePop(0.28, "lowpass", 900, 0.38);
+    tone(300, 0.05, 0.18, "sine", 0.1, 700);
+    tone(500, 0.2, 0.14, "sine", 0.07, 900);
   },
   /** Soft swish when moving to another card. */
   swish() {

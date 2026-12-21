@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
 import Link from "next/link";
-import { Balloon, House, RotateCcw, Search } from "lucide-react";
+import { House, RotateCcw } from "lucide-react";
 import { ConfettiRain } from "@/components/burst";
 import { Mascot } from "@/components/mascot";
+
+export type CelebrationGame = {
+  key: string;
+  label: string;
+  icon: ComponentType<{ "aria-hidden"?: boolean | "true" }>;
+  /** Colour class suffix, e.g. "pink" → .game-chip--pink */
+  color: string;
+  onPlay: () => void;
+};
 
 type CelebrationProps = {
   title: string;
@@ -12,12 +21,12 @@ type CelebrationProps = {
   seed: number;
   onReplay: () => void;
   replayLabel: string;
-  onPlayGame?: () => void;
-  onPlayBalloons?: () => void;
+  /** Other games to jump to, shown as a row of big chips. */
+  games?: CelebrationGame[];
 };
 
 /** Big "you did it!" moment at the end of a topic or after a game streak. */
-export function Celebration({ title, message, seed, onReplay, replayLabel, onPlayGame, onPlayBalloons }: CelebrationProps) {
+export function Celebration({ title, message, seed, onReplay, replayLabel, games = [] }: CelebrationProps) {
   const primaryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -35,30 +44,20 @@ export function Celebration({ title, message, seed, onReplay, replayLabel, onPla
         <h2 id="celebrate-title">{title}</h2>
         <p>{message}</p>
         <div className="celebrate-actions">
-          {onPlayGame ? (
-            <button type="button" ref={primaryRef} className="chunky-button chunky-button--pink" onClick={onPlayGame}>
-              <Search aria-hidden="true" /> Chơi tìm hình
-            </button>
-          ) : null}
-          {onPlayBalloons ? (
-            <button
-              type="button"
-              ref={onPlayGame ? undefined : primaryRef}
-              className="chunky-button chunky-button--orange"
-              onClick={onPlayBalloons}
-            >
-              <Balloon aria-hidden="true" /> Bắt bóng bay
-            </button>
-          ) : null}
-          <button
-            type="button"
-            ref={onPlayGame || onPlayBalloons ? undefined : primaryRef}
-            className="chunky-button chunky-button--green"
-            onClick={onReplay}
-          >
+          <button type="button" ref={primaryRef} className="chunky-button chunky-button--green" onClick={onReplay}>
             <RotateCcw aria-hidden="true" /> {replayLabel}
           </button>
-          <Link href="/" className="chunky-button chunky-button--blue">
+          {games.length ? (
+            <div className="celebrate-games" data-count={games.length}>
+              {games.map(({ key, label, icon: Icon, color, onPlay }) => (
+                <button key={key} type="button" className={`game-chip game-chip--${color}`} onClick={onPlay}>
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <Link href="/" className="chunky-button chunky-button--soft">
             <House aria-hidden="true" /> Về nhà
           </Link>
         </div>
