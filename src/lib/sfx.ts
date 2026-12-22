@@ -104,6 +104,15 @@ export const sfx = {
     tone(300, 0.05, 0.18, "sine", 0.1, 700);
     tone(500, 0.2, 0.14, "sine", 0.07, 900);
   },
+  /** A little head peeks out of its burrow: very soft, so it never drowns out the voice. */
+  peek() {
+    tone(620, 0, 0.09, "sine", 0.045, 940);
+  },
+  /** Caught one: springy "boing". */
+  boing() {
+    tone(220, 0, 0.28, "triangle", 0.12, 660);
+    tone(330, 0.05, 0.22, "sine", 0.06, 990);
+  },
   /** Soft swish when moving to another card. */
   swish() {
     tone(260, 0, 0.14, "triangle", 0.06, 620);

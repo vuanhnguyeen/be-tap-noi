@@ -1,0 +1,381 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index d3cf9f6..a4c4174 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -309,6 +309,8 @@ body { color: var(--ink); background: #cdeeff; }
+ .lesson-tabs button:nth-child(3)[aria-selected="true"] { background: var(--blue); box-shadow: 0 4px 0 var(--blue-edge); }
+ .lesson-tabs button:nth-child(4)[aria-selected="true"] { background: var(--teal); box-shadow: 0 4px 0 var(--teal-edge); }
+ .lesson-tabs button:nth-child(4)[aria-selected="false"] svg { animation-delay: 0.6s; }
++.lesson-tabs button:nth-child(5)[aria-selected="true"] { background: var(--grape); box-shadow: 0 4px 0 var(--grape-edge); }
++.lesson-tabs button:nth-child(5)[aria-selected="false"] svg { animation-delay: 1.8s; }
+ .lesson-tabs button:not(:first-child)[aria-selected="false"] svg { animation: wiggle 2.4s ease-in-out infinite; }
+ .lesson-tabs button:nth-child(3)[aria-selected="false"] svg { animation-delay: 1.2s; }
+ 
+@@ -675,6 +677,73 @@ body { color: var(--ink); background: #cdeeff; }
+ @keyframes rays-shift { to { transform: translateX(30px); } }
+ @keyframes weed-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+ 
++/* ---------- Game: Thú ló đầu ---------- */
++.peek { display: flex; flex-direction: column; gap: 14px; }
++.peek--loading { min-height: 520px; }
++.meadow {
++  /* Size of one peeking head; everything in a burrow scales from it. */
++  --pk: min(27.5cqw, 30cqh, 170px);
++  position: relative; height: clamp(360px, 54vh, 600px); overflow: hidden; isolation: isolate; container-type: size;
++  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); padding: 1% 2% 5%;
++  border-radius: 38px; border: 5px solid #fff;
++  background: linear-gradient(180deg, #c6f29b 0%, #98de70 50%, #75cb59 100%);
++  box-shadow: 0 8px 0 color-mix(in srgb, var(--mint) 50%, var(--ink)), 0 22px 36px -22px rgba(59, 44, 74, 0.55);
++}
++.meadow-flowers {
++  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.75;
++  background:
++    radial-gradient(circle, #fff 0 3px, transparent 4px) 0 0 / 62px 54px,
++    radial-gradient(circle, #ffd43b 0 3px, transparent 4px) 31px 27px / 62px 54px;
++}
++.burrow { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; min-height: 0; }
++.burrow:nth-of-type(3n + 2) { transform: translateY(-7cqh); }
++.burrow-hole {
++  position: absolute; bottom: 0; left: 50%; z-index: 0; transform: translateX(-50%);
++  width: calc(var(--pk) * 1.18); height: calc(var(--pk) * 0.42); border-radius: 50%;
++  background: radial-gradient(ellipse at 50% 30%, #2a180e 0 52%, #4a2d1a 78%);
++  box-shadow: 0 0 0 calc(var(--pk) * 0.05) #b07a45, 0 calc(var(--pk) * 0.05) 0 calc(var(--pk) * 0.05) #845632;
++}
++/* The pit clips the head at the middle of the hole, so it looks like it climbs out of it. */
++.burrow-pit {
++  position: relative; z-index: 1; overflow: hidden;
++  width: calc(var(--pk) * 1.1); height: calc(var(--pk) * 1.2); margin-bottom: calc(var(--pk) * 0.22);
++}
++.peeker {
++  position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer;
++  transform: translateY(105%);
++  transition: transform 320ms ease-in;
++}
++.peeker[data-up="true"] { transform: translateY(0); transition: transform 460ms cubic-bezier(0.34, 1.45, 0.64, 1); }
++.peeker:disabled { cursor: default; }
++.peeker-wiggle { position: absolute; inset: 0; display: block; }
++.peeker-wiggle[data-wobble="true"] { animation: peek-wiggle 450ms ease both; }
++.peeker-ear {
++  position: absolute; bottom: calc(var(--pk) * 0.7); width: calc(var(--pk) * 0.27); height: calc(var(--pk) * 0.32);
++  border-radius: 50% 50% 45% 45%; background: #ffc2d4; box-shadow: inset 0 0 0 calc(var(--pk) * 0.065) var(--ring);
++}
++.peeker-ear--left { left: 14%; transform: rotate(-14deg); }
++.peeker-ear--right { right: 14%; transform: rotate(14deg); }
++.peeker-face {
++  position: absolute; left: 4%; right: 4%; bottom: calc(var(--pk) * -0.1); aspect-ratio: 1;
++  display: grid; place-items: center; border-radius: 50% 50% 46% 46%;
++  background: #fff; border: calc(var(--pk) * 0.065) solid var(--ring); box-shadow: inset 0 -5px 0 rgba(59, 44, 74, 0.06);
++}
++.peeker-face .learning-image--tile { width: 80%; height: 80%; margin-bottom: 8%; }
++.peeker-face .color-swatch--tile { width: 74%; border-width: 3px; margin-bottom: 8%; }
++.peeker:not(:disabled):active .peeker-wiggle { transform: scale(0.94); }
++.peeker[data-state="caught"] .peeker-wiggle { animation: peek-cheer 420ms var(--bounce) infinite alternate; }
++.burrow .burst { top: auto; bottom: calc(var(--pk) * 0.72); }
++.peek-prize {
++  position: absolute; z-index: 5; left: 50%; top: 50%; display: grid; place-items: center;
++  width: min(46cqw, 46cqh, 240px); aspect-ratio: 1; border-radius: 50%;
++  background: #fff; border: 6px solid #b9f5d2; box-shadow: 0 0 0 10px rgba(76, 215, 138, 0.35), 0 10px 0 var(--mint-edge);
++  animation: fish-prize-in 650ms var(--bounce) 900ms both; pointer-events: none;
++}
++.peek-prize .learning-image--tile { width: 80%; height: 80%; }
++.peek-prize .color-swatch--tile { width: 78%; }
++@keyframes peek-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } }
++@keyframes peek-cheer { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-12%) rotate(4deg); } }
++
+ /* ---------- Colour friends (Màu sắc topic) ---------- */
+ .color-swatch {
+   position: relative; display: grid; place-items: center; border-radius: 50%;
+@@ -754,6 +823,7 @@ body { color: var(--ink); background: #cdeeff; }
+ .celebrate-games { display: grid; grid-template-columns: repeat(var(--count, 2), 1fr); gap: 10px; }
+ .celebrate-games[data-count="3"] { --count: 3; }
+ .celebrate-games[data-count="1"] { --count: 1; }
++.celebrate-games[data-count="4"] { --count: 2; }
+ .game-chip {
+   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px;
+   border-radius: 24px; border: 3px solid rgba(255, 255, 255, 0.7); color: #fff; cursor: pointer;
+@@ -765,6 +835,7 @@ body { color: var(--ink); background: #cdeeff; }
+ .game-chip--pink { background: var(--pink); box-shadow: 0 6px 0 var(--pink-edge); }
+ .game-chip--blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-edge); }
+ .game-chip--teal { background: var(--teal); box-shadow: 0 6px 0 var(--teal-edge); }
++.game-chip--grape { background: var(--grape); box-shadow: 0 6px 0 var(--grape-edge); }
+ .chunky-button:active { transform: translateY(5px); box-shadow: none; }
+ 
+ /* ---------- Parents' corner ---------- */
+@@ -828,7 +899,7 @@ body { color: var(--ink); background: #cdeeff; }
+ }
+ @media (max-width: 700px) {
+   .lesson-tabs { gap: 4px; padding: 5px; }
+-  .lesson-tabs button { flex-direction: column; gap: 1px; min-height: 60px; padding-inline: 2px; font-size: 15px; line-height: 1.1; white-space: nowrap; }
++  .lesson-tabs button { flex-direction: column; gap: 1px; min-height: 60px; padding-inline: 2px; font-size: clamp(13px, 3.6vw, 15px); line-height: 1.1; white-space: nowrap; }
+   .lesson-tabs button svg { width: 23px; height: 23px; }
+ }
+ @media (min-width: 620px) {
+diff --git a/src/components/peek-game.tsx b/src/components/peek-game.tsx
+new file mode 100644
+index 0000000..1933c8e
+--- /dev/null
++++ b/src/components/peek-game.tsx
+@@ -0,0 +1,216 @@
++"use client";
++
++import { useEffect, useRef, useState, type CSSProperties } from "react";
++import { Burst } from "@/components/burst";
++import { GamePrompt, GameScore } from "@/components/game-parts";
++import { LearningImage } from "@/components/learning-image";
++import { type TapGameProps, useTapGame } from "@/hooks/use-tap-game";
++import { pickChoices, shuffle } from "@/lib/game-round";
++import { sfx } from "@/lib/sfx";
++
++const HOLE_COUNT = 6;
++const CHOICES = 4;
++const RING_COLORS = ["#FF8A5B", "#FFC93C", "#6FD66B", "#5AB2FF", "#B98BFF", "#FF7EB6"];
++
++/** Slow on purpose for 2-year-olds: each head stays up ~3 s, a new one every 1.5 s. */
++const STAY_UP_MS = 3000;
++const POP_EVERY_MS = 1500;
++const FIRST_POP_MS = 700;
++/** The word to find pops up at least every third time. */
++const MAX_POPS_WITHOUT_TARGET = 2;
++
++type Round = {
++  id: number;
++  target: number;
++  /** One entry per burrow: the item hiding there, or null for an empty burrow. */
++  holes: (number | null)[];
++  colors: string[];
++};
++
++function makeRound(length: number, previousTarget: number | null, id: number): Round {
++  const { target, options } = pickChoices(length, previousTarget, CHOICES);
++  const holes = shuffle([...options, ...Array<null>(Math.max(0, HOLE_COUNT - options.length)).fill(null)]);
++
++  return { id, target, holes, colors: shuffle(RING_COLORS) };
++}
++
++/**
++ * "Thú ló đầu": pictures take turns peeking out of burrows. Hear the word and tap the
++ * right one while it is up. A wrong one just wiggles and ducks back down.
++ */
++export function PeekGame(props: TapGameProps) {
++  const { items, isPlaying, soundEnabled, paused = false } = props;
++  const { round, target, wrong, wobble, solved, score, say, choose } = useTapGame({
++    ...props,
++    makeRound,
++    successSound: () => {
++      sfx.boing();
++      window.setTimeout(() => sfx.yay(), 220);
++    },
++    sayAgainAfter: 800,
++    showAnswerFor: 2600,
++  });
++
++  // Which items have their heads up right now, for which round.
++  const [up, setUp] = useState<{ roundId: number; items: number[] }>({ roundId: 0, items: [] });
++  const upRef = useRef(up);
++  const wrongRef = useRef(wrong);
++
++  useEffect(() => {
++    wrongRef.current = wrong;
++  }, [wrong]);
++
++  const roundId = round?.id;
++  const visible = round && up.roundId === round.id ? up.items : [];
++
++  // The pop-up show: runs until the right one is caught or a celebration covers the game.
++  useEffect(() => {
++    if (!round || solved || paused) {
++      return;
++    }
++
++    const timers: number[] = [];
++    let popsWithoutTarget = 0;
++
++    const show = (items: number[]) => {
++      upRef.current = { roundId: round.id, items };
++      setUp(upRef.current);
++    };
++
++    const current = () => (upRef.current.roundId === round.id ? upRef.current.items : []);
++
++    const popOnce = () => {
++      const isUp = current();
++      const hidden = round.holes.filter(
++        (item): item is number => item !== null && !isUp.includes(item) && !wrongRef.current.includes(item),
++      );
++
++      if (!hidden.length) {
++        return;
++      }
++
++      const others = hidden.filter((item) => item !== round.target);
++      const targetReady = hidden.includes(round.target);
++      const pickTarget =
++        targetReady && (popsWithoutTarget >= MAX_POPS_WITHOUT_TARGET || !others.length || Math.random() < 0.4);
++      const item = pickTarget ? round.target : others[Math.floor(Math.random() * others.length)];
++
++      popsWithoutTarget = item === round.target ? 0 : popsWithoutTarget + 1;
++      show([...isUp, item]);
++
++      if (soundEnabled) {
++        sfx.peek();
++      }
++
++      timers.push(window.setTimeout(() => show(current().filter((entry) => entry !== item)), STAY_UP_MS));
++    };
++
++    timers.push(window.setTimeout(popOnce, FIRST_POP_MS));
++    const interval = window.setInterval(popOnce, POP_EVERY_MS);
++
++    return () => {
++      window.clearInterval(interval);
++      timers.forEach((timer) => window.clearTimeout(timer));
++    };
++    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only for a new round, a catch or a pause
++  }, [roundId, solved, paused]);
++
++  if (!round || !target) {
++    return <div className="peek peek--loading" aria-hidden="true" />;
++  }
++
++  const tap = (item: number) => {
++    if (!visible.includes(item) || solved) {
++      return;
++    }
++
++    choose(item);
++
++    // A wrong one gets a fright and ducks straight back down.
++    if (item !== round.target) {
++      window.setTimeout(() => {
++        const { roundId: id, items: list } = upRef.current;
++
++        if (id === round.id) {
++          upRef.current = { roundId: id, items: list.filter((entry) => entry !== item) };
++          setUp(upRef.current);
++        }
++      }, 450);
++    }
++  };
++
++  return (
++    <div className="peek" data-solved={solved}>
++      <GamePrompt
++        target={target}
++        solved={solved}
++        isPlaying={isPlaying}
++        askLabel="Bé chạm khi thấy:"
++        solvedLabel="Bắt được rồi! Giỏi quá!"
++        ariaVerb="bé tìm"
++        onReplay={() => say(target)}
++      />
++
++      <div className="meadow" key={round.id}>
++        <span className="meadow-flowers" aria-hidden="true" />
++        {round.holes.map((item, hole) => {
++          const isTarget = item === round.target;
++          const isUp = item !== null && (solved ? isTarget : visible.includes(item));
++          const state = item === null
++            ? "empty"
++            : solved && isTarget
++              ? "caught"
++              : wrong.includes(item)
++                ? "wrong"
++                : "hiding";
++
++          return (
++            <div
++              key={hole}
++              className="burrow"
++              style={{ "--ring": round.colors[hole % round.colors.length], "--n": hole } as CSSProperties}
++            >
++              <span className="burrow-hole" aria-hidden="true" />
++              <div className="burrow-pit">
++                {item !== null ? (
++                  <button
++                    type="button"
++                    className="peeker"
++                    data-up={isUp}
++                    data-state={state}
++                    disabled={!isUp || solved}
++                    tabIndex={isUp ? 0 : -1}
++                    aria-hidden={!isUp}
++                    aria-label={items[item].name}
++                    onClick={() => tap(item)}
++                  >
++                    <span
++                      className="peeker-wiggle"
++                      key={wobble?.index === item ? `w${wobble.key}` : "still"}
++                      data-wobble={wobble?.index === item}
++                    >
++                      <span className="peeker-ear peeker-ear--left" aria-hidden="true" />
++                      <span className="peeker-ear peeker-ear--right" aria-hidden="true" />
++                      <span className="peeker-face">
++                        <LearningImage item={items[item]} size="tile" />
++                      </span>
++                    </span>
++                  </button>
++                ) : null}
++              </div>
++              {state === "caught" ? <Burst burstKey={round.id * 10 + 5} count={18} spread={120} /> : null}
++            </div>
++          );
++        })}
++
++        {solved ? (
++          <span className="peek-prize" aria-hidden="true">
++            <LearningImage item={target} size="tile" />
++          </span>
++        ) : null}
++      </div>
++
++      <GameScore score={score} label="Đã bắt được" unit="bạn ló đầu" />
++    </div>
++  );
++}
+diff --git a/src/components/topic-lesson-client.tsx b/src/components/topic-lesson-client.tsx
+index 993d321..c3bfaa4 100644
+--- a/src/components/topic-lesson-client.tsx
++++ b/src/components/topic-lesson-client.tsx
+@@ -2,12 +2,13 @@
+ 
+ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+ import Image from "next/image";
+-import { Balloon, BookOpen, ChevronDown, Fish, Search, SlidersHorizontal } from "lucide-react";
++import { Balloon, BookOpen, ChevronDown, Fish, Rabbit, Search, SlidersHorizontal } from "lucide-react";
+ import type { Topic } from "@/types/learning";
+ import { BackHomeButton } from "@/components/back-home-button";
+ import { BalloonGame } from "@/components/balloon-game";
+ import { Celebration } from "@/components/celebration";
+ import { FishGame } from "@/components/fish-game";
++import { PeekGame } from "@/components/peek-game";
+ import { EmptyState } from "@/components/empty-state";
+ import { LearningCard } from "@/components/learning-card";
+ import { LearningControls } from "@/components/learning-controls";
+@@ -33,6 +34,7 @@ const GAMES = [
+   { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Bé tìm đúng ${GAME_GOAL} hình liền!` },
+   { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Bé bắt được ${GAME_GOAL} quả bóng!` },
+   { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Bé câu được ${GAME_GOAL} con cá!` },
++  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Bé bắt được ${GAME_GOAL} bạn ló đầu!` },
+ ] as const;
+ 
+ type GameId = (typeof GAMES)[number]["id"];
+diff --git a/src/lib/sfx.ts b/src/lib/sfx.ts
+index 9a4d556..964bbdd 100644
+--- a/src/lib/sfx.ts
++++ b/src/lib/sfx.ts
+@@ -104,6 +104,15 @@ export const sfx = {
+     tone(300, 0.05, 0.18, "sine", 0.1, 700);
+     tone(500, 0.2, 0.14, "sine", 0.07, 900);
+   },
++  /** A little head peeks out of its burrow: very soft, so it never drowns out the voice. */
++  peek() {
++    tone(620, 0, 0.09, "sine", 0.045, 940);
++  },
++  /** Caught one: springy "boing". */
++  boing() {
++    tone(220, 0, 0.28, "triangle", 0.12, 660);
++    tone(330, 0.05, 0.22, "sine", 0.06, 990);
++  },
+   /** Soft swish when moving to another card. */
+   swish() {
+     tone(260, 0, 0.14, "triangle", 0.06, 620);

@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { Balloon, BookOpen, ChevronDown, Fish, Search, SlidersHorizontal } from "lucide-react";
+import { Balloon, BookOpen, ChevronDown, Fish, Rabbit, Search, SlidersHorizontal } from "lucide-react";
 import type { Topic } from "@/types/learning";
 import { BackHomeButton } from "@/components/back-home-button";
 import { BalloonGame } from "@/components/balloon-game";
 import { Celebration } from "@/components/celebration";
 import { FishGame } from "@/components/fish-game";
+import { PeekGame } from "@/components/peek-game";
 import { EmptyState } from "@/components/empty-state";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
@@ -33,6 +34,7 @@ const GAMES = [
   { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Bé tìm đúng ${GAME_GOAL} hình liền!` },
   { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Bé bắt được ${GAME_GOAL} quả bóng!` },
   { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Bé câu được ${GAME_GOAL} con cá!` },
+  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Bé bắt được ${GAME_GOAL} bạn ló đầu!` },
 ] as const;
 
 type GameId = (typeof GAMES)[number]["id"];

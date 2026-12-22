@@ -1,10 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Burst } from "@/components/burst";
 import { GamePrompt, GameScore } from "@/components/game-parts";
 import { LearningImage } from "@/components/learning-image";
 import { type TapGameProps, useTapGame } from "@/hooks/use-tap-game";
+import { createSwimmers, placeSwimmers, startSwimming, type Swimmer } from "@/lib/fish-swim";
 import { pickChoices, shuffle } from "@/lib/game-round";
 import { sfx } from "@/lib/sfx";
 
@@ -18,10 +19,9 @@ type Fish = {
   /** Row in the pond, 0 = top. */
   row: number;
   color: string;
-  /** Seconds to cross the pond once. */
-  duration: number;
+  /** Where across the pond it starts, 0–1. */
   phase: number;
-  /** Swims right-to-left on alternate rows. */
+  /** Starts out swimming right-to-left (alternate rows). */
   leftward: boolean;
 };
 
@@ -47,7 +47,6 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
         itemIndex,
         row,
         color: colors[index] ?? FISH_COLORS[0],
-        duration: 8 + Math.random() * 2,
         phase: phases[index] ?? 0,
         leftward: row % 2 === 1,
       };
@@ -85,6 +84,44 @@ export function FishGame(props: TapGameProps) {
     showAnswerFor: 2900,
   });
 
+  const pondRef = useRef<HTMLDivElement>(null);
+  const fishRefs = useRef(new Map<number, HTMLButtonElement>());
+  const swimRef = useRef<{ roundId: number; swimmers: Swimmer[] } | null>(null);
+  const roundId = round?.id;
+
+  // Let the fish swim. They stop where they are once the right one is caught.
+  useLayoutEffect(() => {
+    const pond = pondRef.current;
+
+    if (!round || !pond) {
+      return;
+    }
+
+    const elements = round.fish.map((fish) => fishRefs.current.get(fish.itemIndex) as HTMLButtonElement);
+
+    if (swimRef.current?.roundId !== round.id) {
+      swimRef.current = {
+        roundId: round.id,
+        swimmers: createSwimmers(
+          round.fish.length,
+          round.fish.map((fish) => fish.row),
+          round.fish.map((fish) => fish.phase),
+          round.fish.map((fish) => fish.leftward),
+        ),
+      };
+    }
+
+    const { swimmers } = swimRef.current;
+    placeSwimmers(pond, elements, swimmers);
+
+    if (solved || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    return startSwimming(pond, elements, swimmers);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only for a new round or when it is solved
+  }, [roundId, solved]);
+
   if (!round || !target) {
     return <div className="fishing fishing--loading" aria-hidden="true" />;
   }
@@ -101,7 +138,7 @@ export function FishGame(props: TapGameProps) {
         onReplay={() => say(target)}
       />
 
-      <div className="pond" key={round.id}>
+      <div className="pond" key={round.id} ref={pondRef}>
         <span className="pond-rays" aria-hidden="true" />
         <span className="pond-waves" aria-hidden="true" />
         {BUBBLES.map((bubble, index) => (
@@ -138,8 +175,13 @@ export function FishGame(props: TapGameProps) {
               type="button"
               className="fish"
               data-state={state}
-              data-row={fish.row}
-              data-leftward={fish.leftward}
+              ref={(element) => {
+                if (element) {
+                  fishRefs.current.set(fish.itemIndex, element);
+                } else {
+                  fishRefs.current.delete(fish.itemIndex);
+                }
+              }}
               disabled={solved}
               aria-label={item.name}
               onClick={() => choose(fish.itemIndex)}
@@ -147,8 +189,6 @@ export function FishGame(props: TapGameProps) {
                 {
                   "--fish": fish.color,
                   "--row": fish.row,
-                  "--swim": `${fish.duration}s`,
-                  "--swim-delay": `${-fish.phase * fish.duration}s`,
                   "--bob": `${1.8 + fish.row * 0.25}s`,
                 } as CSSProperties
               }
@@ -159,18 +199,20 @@ export function FishGame(props: TapGameProps) {
                 data-wobble={wobble?.index === fish.itemIndex}
               >
                 {state === "caught" ? <span className="fish-line" aria-hidden="true" /> : null}
-                <svg className="fish-body" viewBox="0 0 160 100" aria-hidden="true">
-                  <path className="fish-fin" d="M6 16 L44 50 L6 84 Q18 50 6 16Z" />
-                  <path className="fish-fin" d="M66 16 Q90 -4 114 18Z" />
-                  <path className="fish-fin" d="M80 82 Q96 102 112 84Z" />
-                  <ellipse className="fish-skin" cx="92" cy="50" rx="62" ry="40" />
-                  <ellipse cx="86" cy="26" rx="38" ry="9" fill="#fff" opacity=".28" />
-                  <circle cx="136" cy="42" r="8" fill="#fff" />
-                  <circle cx="138" cy="42" r="4.5" fill="#3b2c4a" />
-                  <path d="M146 60 q5 4 9 0" fill="none" stroke="#3b2c4a" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span className="fish-window">
-                  <LearningImage item={item} size="tile" />
+                <span className="fish-turn">
+                  <svg className="fish-body" viewBox="0 0 160 100" aria-hidden="true">
+                    <path className="fish-fin" d="M6 16 L44 50 L6 84 Q18 50 6 16Z" />
+                    <path className="fish-fin" d="M66 16 Q90 -4 114 18Z" />
+                    <path className="fish-fin" d="M80 82 Q96 102 112 84Z" />
+                    <ellipse className="fish-skin" cx="92" cy="50" rx="62" ry="40" />
+                    <ellipse cx="86" cy="26" rx="38" ry="9" fill="#fff" opacity=".28" />
+                    <circle cx="136" cy="42" r="8" fill="#fff" />
+                    <circle cx="138" cy="42" r="4.5" fill="#3b2c4a" />
+                    <path d="M146 60 q5 4 9 0" fill="none" stroke="#3b2c4a" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                  <span className="fish-window">
+                    <LearningImage item={item} size="tile" />
+                  </span>
                 </span>
               </span>
               {state === "caught" ? <Burst burstKey={round.id * 10 + 7} count={16} spread={110} /> : null}

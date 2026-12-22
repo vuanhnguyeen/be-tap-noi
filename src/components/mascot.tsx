@@ -47,8 +47,25 @@ export function Mascot({ mood = "idle", className = "" }: MascotProps) {
           <path d="M53 70l7 7 7-7z" fill="#FF8A3D" stroke="#F0702A" strokeWidth="2" strokeLinejoin="round" />
         ) : (
           <g className="mascot-beak-open">
-            <path d="M52 68h16l-8 6z" fill="#FF8A3D" stroke="#F0702A" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M53 76h14l-7 8z" fill="#FF8A3D" stroke="#F0702A" strokeWidth="2" strokeLinejoin="round" />
+            {/* Open mouth between the two halves of the beak, with a little tongue. */}
+            <path d="M52 71 Q60 69 68 71 L66 78 Q60 82 54 78 Z" fill="#8C2F45" />
+            <g className="mascot-jaw">
+              <ellipse cx="60" cy="79" rx="4.6" ry="2.4" fill="#FF8FA3" />
+              <path
+                d="M53.5 78 Q60 76.5 66.5 78 Q64.5 84 60 85 Q55.5 84 53.5 78Z"
+                fill="#FF8A3D"
+                stroke="#F0702A"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </g>
+            <path
+              d="M49.5 68.5 Q60 63.5 70.5 68.5 Q66 73.5 60 75 Q54 73.5 49.5 68.5Z"
+              fill="#FF8A3D"
+              stroke="#F0702A"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
           </g>
         )}
       </g>
