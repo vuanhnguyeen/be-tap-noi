@@ -2,19 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { Balloon, BookOpen, ChevronDown, Fish, Rabbit, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, ChevronDown, Gamepad2, SlidersHorizontal } from "lucide-react";
 import type { Topic } from "@/types/learning";
 import { BackHomeButton } from "@/components/back-home-button";
-import { BalloonGame } from "@/components/balloon-game";
 import { Celebration } from "@/components/celebration";
-import { FishGame } from "@/components/fish-game";
-import { PeekGame } from "@/components/peek-game";
+import { GameBar, GameMenu } from "@/components/game-menu";
+import { GAMES, type GameId, isGameId, suggestGames } from "@/components/game-registry";
 import { EmptyState } from "@/components/empty-state";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
 import { ModeSelector } from "@/components/mode-selector";
-import { QuizGame } from "@/components/quiz-game";
-import { GAME_GOAL } from "@/lib/game-round";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -29,21 +26,12 @@ type TopicLessonClientProps = {
   topic: Topic;
 };
 
-/** The games, in tab order. `id` is also what gets saved as the last-used tab. */
-const GAMES = [
-  { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Bé tìm đúng ${GAME_GOAL} hình liền!` },
-  { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Bé bắt được ${GAME_GOAL} quả bóng!` },
-  { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Bé câu được ${GAME_GOAL} con cá!` },
-  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Bé bắt được ${GAME_GOAL} bạn ló đầu!` },
-] as const;
-
-type GameId = (typeof GAMES)[number]["id"];
-type Tab = "learn" | GameId;
+/** What the lesson screen shows: the word cards, the game menu, or one game. */
+type View = "learn" | "games" | GameId;
 type CelebrationKind = "topic" | GameId | null;
 
 const SWIPE_THRESHOLD = 40;
 const TAB_STORAGE_KEY = "lesson-tab";
-const TABS: Tab[] = ["learn", ...GAMES.map((game) => game.id)];
 
 export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   const { soundEnabled, toggleSound } = useSoundPreference();
@@ -54,8 +42,9 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
   // Remembered across topics and visits: the child lands in the game they picked last.
   const [storedTab, setStoredTab] = useStoredString(TAB_STORAGE_KEY, "learn");
-  const tab: Tab = TABS.includes(storedTab as Tab) ? (storedTab as Tab) : "learn";
+  const tab: View = storedTab === "games" || isGameId(storedTab) ? storedTab : "learn";
   const setTab = setStoredTab;
+  const activeGame = GAMES.find((game) => game.id === tab) ?? null;
   const [isPressed, setIsPressed] = useState(false);
   const [notice, setNotice] = useState("");
   const [direction, setDirection] = useState<"next" | "previous">("next");
@@ -182,7 +171,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [celebration, handleNext, handlePrevious, tab]);
 
-  const switchTab = (nextTab: Tab) => {
+  const switchTab = (nextTab: View) => {
     if (nextTab === tab) {
       return;
     }
@@ -280,11 +269,9 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
         <button type="button" role="tab" aria-selected={tab === "learn"} onClick={() => switchTab("learn")}>
           <BookOpen aria-hidden="true" /> Học từ
         </button>
-        {GAMES.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => switchTab(id)}>
-            <Icon aria-hidden="true" /> {label}
-          </button>
-        ))}
+        <button type="button" role="tab" aria-selected={tab !== "learn"} onClick={() => switchTab("games")}>
+          <Gamepad2 aria-hidden="true" /> Trò chơi
+        </button>
       </div>
 
       <section className="lesson-body" aria-label={`Học ${topic.name.toLowerCase()}`}>
@@ -310,10 +297,11 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               progress={seen.length / topic.items.length}
             />
           </>
-        ) : (
-          GAMES.filter((game) => game.id === tab).map(({ id, Game }) => (
-            <Game
-              key={id}
+        ) : activeGame ? (
+          <>
+            <GameBar game={activeGame} onBack={() => switchTab("games")} />
+            <activeGame.Game
+              key={activeGame.id}
               items={topic.items}
               soundEnabled={soundEnabled}
               isPlaying={isPlaying}
@@ -321,9 +309,11 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               stop={stop}
               onCorrect={earnFromGame}
               paused={celebration !== null}
-              onGoal={() => celebrateGame(id)}
+              onGoal={() => celebrateGame(activeGame.id)}
             />
-          ))
+          </>
+        ) : (
+          <GameMenu onPick={(game) => switchTab(game)} />
         )}
 
         {notice ? <p className="lesson-notice">{notice}</p> : null}
@@ -359,7 +349,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
       {celebration ? (
         <Celebration
-          seed={sessionId * 7 + TABS.indexOf(celebration === "topic" ? "learn" : celebration) * 101 + 3}
+          seed={sessionId * 7 + (celebration === "topic" ? 3 : GAMES.findIndex((game) => game.id === celebration) * 101 + 11)}
           title={celebration === "topic" ? "Giỏi quá!" : "Siêu quá!"}
           message={
             celebration === "topic"
@@ -368,7 +358,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
           }
           replayLabel={celebration === "topic" ? "Học lại" : "Chơi tiếp"}
           onReplay={celebration === "topic" ? restartLearning : () => setCelebration(null)}
-          games={GAMES.filter((game) => game.id !== celebration).map((game) => ({
+          games={suggestGames(celebration === "topic" ? null : celebration).map((game) => ({
             key: game.id,
             label: game.label,
             icon: game.icon,

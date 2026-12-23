@@ -19,19 +19,47 @@ type GamePromptProps = {
 /** Bông's speech bubble with the word to find and a big replay button. */
 export function GamePrompt({ target, solved, isPlaying, askLabel, solvedLabel, ariaVerb, onReplay }: GamePromptProps) {
   return (
+    <MascotBubble
+      label={solved ? solvedLabel : askLabel}
+      word={target.name}
+      mood={solved ? "happy" : isPlaying ? "talking" : "idle"}
+      isPlaying={isPlaying}
+      onReplay={onReplay}
+      replayLabel={`Nghe lại: ${ariaVerb} ${target.name}`}
+    />
+  );
+}
+
+type MascotBubbleProps = {
+  label: string;
+  word: string;
+  mood: "idle" | "happy" | "talking";
+  isPlaying?: boolean;
+  /** Without it the bubble is plain text, with no speaker button. */
+  onReplay?: () => void;
+  replayLabel?: string;
+};
+
+/** Bông with a speech bubble: a small line, then a big word. */
+export function MascotBubble({ label, word, mood, isPlaying = false, onReplay, replayLabel }: MascotBubbleProps) {
+  const content = (
+    <>
+      <span className="quiz-ask-label">{label}</span>
+      <span className="quiz-ask-word">{word}</span>
+      {onReplay ? <span className="quiz-ask-speaker"><Volume2 aria-hidden="true" /></span> : null}
+    </>
+  );
+
+  return (
     <div className="quiz-prompt">
-      <Mascot mood={solved ? "happy" : isPlaying ? "talking" : "idle"} className="quiz-mascot" />
-      <button
-        type="button"
-        className="quiz-ask"
-        onClick={onReplay}
-        aria-label={`Nghe lại: ${ariaVerb} ${target.name}`}
-        data-playing={isPlaying}
-      >
-        <span className="quiz-ask-label">{solved ? solvedLabel : askLabel}</span>
-        <span className="quiz-ask-word">{target.name}</span>
-        <span className="quiz-ask-speaker"><Volume2 aria-hidden="true" /></span>
-      </button>
+      <Mascot mood={mood} className="quiz-mascot" />
+      {onReplay ? (
+        <button type="button" className="quiz-ask" onClick={onReplay} aria-label={replayLabel ?? word} data-playing={isPlaying}>
+          {content}
+        </button>
+      ) : (
+        <div className="quiz-ask quiz-ask--plain" aria-live="polite">{content}</div>
+      )}
     </div>
   );
 }

@@ -113,6 +113,14 @@ export const sfx = {
     tone(220, 0, 0.28, "triangle", 0.12, 660);
     tone(330, 0.05, 0.22, "sine", 0.06, 990);
   },
+  /** Scrubbing foam: a short, soft "squish" (call it at most a few times a second). */
+  scrub() {
+    noisePop(0.07, "lowpass", 1200 + Math.random() * 600, 0.09);
+  },
+  /** Everything is sparkling clean. */
+  sparkle() {
+    [1568, 2093, 2637].forEach((frequency, index) => tone(frequency, index * 0.07, 0.18, "triangle", 0.05));
+  },
   /** Soft swish when moving to another card. */
   swish() {
     tone(260, 0, 0.14, "triangle", 0.06, 620);
