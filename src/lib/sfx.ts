@@ -121,6 +121,14 @@ export const sfx = {
   sparkle() {
     [1568, 2093, 2637].forEach((frequency, index) => tone(frequency, index * 0.07, 0.18, "triangle", 0.05));
   },
+  /** Train whistle: two friendly "tu tu!". */
+  toot() {
+    [0, 0.42].forEach((delay) => {
+      tone(392, delay, 0.32, "square", 0.045);
+      tone(494, delay, 0.32, "square", 0.035);
+      tone(587, delay, 0.32, "triangle", 0.04);
+    });
+  },
   /** Soft swish when moving to another card. */
   swish() {
     tone(260, 0, 0.14, "triangle", 0.06, 620);

@@ -1,5 +1,7 @@
-import { Star, Volume2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Volume2 } from "lucide-react";
 import type { LearningItem } from "@/types/learning";
+import { LearningImage } from "@/components/learning-image";
 import { Mascot } from "@/components/mascot";
 import { GAME_GOAL } from "@/lib/game-round";
 
@@ -69,15 +71,68 @@ type GameScoreProps = {
   /** e.g. "Đã bắt được" — completed with "3 trên 5 …". */
   label: string;
   unit: string;
+  /** Pictures answered right so far; each rides in a wagon. */
+  cargo?: LearningItem[];
+  /** Number of trains that already left; a new one rolls in after each. */
+  trip?: number;
 };
 
-/** Row of stars that fill up towards the celebration. */
-export function GameScore({ score, label, unit }: GameScoreProps) {
+const WAGON_COLORS = ["#FF8A5B", "#FFC93C", "#6FD66B", "#5AB2FF", "#B98BFF"];
+
+/**
+ * The reward train: one wagon per right answer. When all GAME_GOAL wagons are loaded,
+ * the engine toots and the train pulls away (then the celebration shows).
+ */
+export function GameScore({ score, label, unit, cargo = [], trip = 0 }: GameScoreProps) {
+  const full = score >= GAME_GOAL;
+
   return (
-    <div className="quiz-score" aria-label={`${label} ${score} trên ${GAME_GOAL} ${unit}`}>
-      {Array.from({ length: GAME_GOAL }, (_, index) => (
-        <Star key={index} aria-hidden="true" data-on={index < score} />
-      ))}
+    <div
+      className="train"
+      data-full={full}
+      data-arrive={trip > 0}
+      key={trip}
+      aria-label={`${label} ${score} trên ${GAME_GOAL} ${unit}`}
+      role="img"
+    >
+      <div className="train-cars">
+        {Array.from({ length: GAME_GOAL }, (_, index) => GAME_GOAL - 1 - index).map((slot) => {
+          const item = cargo[slot];
+
+          return (
+            <span
+              key={slot}
+              className="wagon"
+              data-loaded={Boolean(item)}
+              style={{ "--wagon": WAGON_COLORS[slot % WAGON_COLORS.length] } as CSSProperties}
+            >
+              {item ? (
+                <span className="wagon-cargo" key={item.id}>
+                  <LearningImage item={item} size="tile" />
+                </span>
+              ) : null}
+              <span className="wagon-box" />
+              <span className="wagon-wheels"><i /><i /></span>
+            </span>
+          );
+        })}
+        <span className="engine">
+          <span className="engine-smoke"><i /><i /><i /></span>
+          <svg viewBox="0 0 100 80" aria-hidden="true">
+            <rect x="58" y="6" width="12" height="20" rx="3" fill="#3b2c4a" />
+            <rect x="52" y="2" width="24" height="8" rx="4" fill="#3b2c4a" />
+            <rect x="6" y="10" width="40" height="44" rx="8" fill="#FF6B6B" />
+            <rect x="12" y="16" width="28" height="20" rx="5" fill="#CFEFFF" />
+            <rect x="4" y="6" width="46" height="9" rx="4" fill="#D94848" />
+            <rect x="40" y="26" width="52" height="28" rx="10" fill="#FF6B6B" />
+            <circle cx="92" cy="40" r="7" fill="#FFD43B" stroke="#E0A800" strokeWidth="2" />
+            <rect x="4" y="50" width="90" height="10" rx="5" fill="#D94848" />
+            <path d="M88 60 L100 74 L80 74 Z" fill="#7A6A86" />
+          </svg>
+          <span className="engine-wheels"><i /><i /><i /></span>
+        </span>
+      </div>
+      <span className="train-rails" aria-hidden="true" />
     </div>
   );
 }

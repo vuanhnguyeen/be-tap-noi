@@ -58,6 +58,10 @@ export function useTapGame<R extends GameRound>({
   const [solved, setSolved] = useState(false);
   const [score, setScore] = useState(0);
   const [waitingForReplay, setWaitingForReplay] = useState(false);
+  /** Items answered right in this streak: they ride in the train's wagons. */
+  const [cargo, setCargo] = useState<number[]>([]);
+  /** How many full trains have left; a new empty train rolls in after each. */
+  const [trips, setTrips] = useState(0);
   const timerRef = useRef<number | null>(null);
   const makeRoundRef = useRef(makeRound);
 
@@ -132,11 +136,19 @@ export function useTapGame<R extends GameRound>({
       onCorrect(target);
       const nextScore = score + 1;
       setScore(nextScore);
+      setCargo((list) => [...list, round.target]);
+
+      if (nextScore >= GAME_GOAL && soundEnabled) {
+        // Train full: "tu tu!" as it pulls away.
+        window.setTimeout(() => sfx.toot(), 750);
+      }
 
       timerRef.current = window.setTimeout(() => {
         if (nextScore >= GAME_GOAL) {
           // Hold here until the celebration is closed, so nothing plays behind it.
           setScore(0);
+          setCargo([]);
+          setTrips((count) => count + 1);
           setWaitingForReplay(true);
           onGoal();
           return;
@@ -160,5 +172,5 @@ export function useTapGame<R extends GameRound>({
     say(target, 420);
   };
 
-  return { round, target, wrong, wobble, solved, score, say, choose };
+  return { round, target, wrong, wobble, solved, score, cargo, trips, say, choose };
 }

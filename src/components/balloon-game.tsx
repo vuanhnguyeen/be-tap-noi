@@ -53,7 +53,7 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
  */
 export function BalloonGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, wobble, solved, score, say, choose: tapBalloon } = useTapGame({
+  const { round, target, wrong, wobble, solved, score, say, choose: tapBalloon, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -136,7 +136,7 @@ export function BalloonGame(props: TapGameProps) {
         })}
       </div>
 
-      <GameScore score={score} label="Đã bắt được" unit="quả bóng" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã bắt được" unit="quả bóng" />
     </div>
   );
 }

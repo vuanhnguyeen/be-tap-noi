@@ -23,7 +23,7 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
 /** "Bé tìm hình": hear a word, tap the matching picture. No fail states — just try again. */
 export function QuizGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, solved, score, say, choose } = useTapGame({
+  const { round, target, wrong, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: sfx.yay,
@@ -76,7 +76,7 @@ export function QuizGame(props: TapGameProps) {
         })}
       </div>
 
-      <GameScore score={score} label="Đã tìm đúng" unit="hình" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã tìm đúng" unit="hình" />
     </div>
   );
 }

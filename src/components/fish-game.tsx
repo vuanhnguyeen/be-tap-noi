@@ -71,7 +71,7 @@ const BUBBLES = [
  */
 export function FishGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, wobble, solved, score, say, choose } = useTapGame({
+  const { round, target, wrong, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -228,7 +228,7 @@ export function FishGame(props: TapGameProps) {
         ) : null}
       </div>
 
-      <GameScore score={score} label="Đã câu được" unit="con cá" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã câu được" unit="con cá" />
     </div>
   );
 }

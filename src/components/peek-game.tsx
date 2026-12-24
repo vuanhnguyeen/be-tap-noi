@@ -40,7 +40,7 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
  */
 export function PeekGame(props: TapGameProps) {
   const { items, isPlaying, soundEnabled, paused = false } = props;
-  const { round, target, wrong, wobble, solved, score, say, choose } = useTapGame({
+  const { round, target, wrong, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -210,7 +210,7 @@ export function PeekGame(props: TapGameProps) {
         ) : null}
       </div>
 
-      <GameScore score={score} label="Đã bắt được" unit="bạn ló đầu" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã bắt được" unit="bạn ló đầu" />
     </div>
   );
 }

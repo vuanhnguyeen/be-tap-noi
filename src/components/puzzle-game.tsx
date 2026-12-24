@@ -36,7 +36,7 @@ function Half({ item, side }: { item: LearningItem; side: "left" | "right" }) {
  */
 export function PuzzleGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, wobble, solved, score, say, choose } = useTapGame({
+  const { round, target, wrong, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -105,7 +105,7 @@ export function PuzzleGame(props: TapGameProps) {
         })}
       </div>
 
-      <GameScore score={score} label="Đã ghép đúng" unit="hình" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã ghép đúng" unit="hình" />
     </div>
   );
 }

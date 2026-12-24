@@ -102,7 +102,7 @@ type FlyingBubble = { id: number; x: number; y: number };
  */
 export function BathGame(props: TapGameProps) {
   const { items, isPlaying, soundEnabled } = props;
-  const { round, target, solved, score, say, choose } = useTapGame({
+  const { round, target, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -281,7 +281,7 @@ export function BathGame(props: TapGameProps) {
         <span aria-hidden="true">✨</span>
       </div>
 
-      <GameScore score={score} label="Đã tắm sạch cho" unit="bạn" />
+      <GameScore score={score} cargo={cargo.map((index) => items[index])} trip={trips} label="Đã tắm sạch cho" unit="bạn" />
     </div>
   );
 }
