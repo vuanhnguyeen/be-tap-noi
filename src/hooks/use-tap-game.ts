@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LearningItem } from "@/types/learning";
-import { GAME_GOAL } from "@/lib/game-round";
+import { GAME_GOAL, TRAIN_PARADE } from "@/lib/game-round";
 import { hasUserActivation, sfx } from "@/lib/sfx";
 
 export type GameRound = {
@@ -138,9 +138,11 @@ export function useTapGame<R extends GameRound>({
       setScore(nextScore);
       setCargo((list) => [...list, round.target]);
 
-      if (nextScore >= GAME_GOAL && soundEnabled) {
-        // Train full: "tu tu!" as it pulls away.
-        window.setTimeout(() => sfx.toot(), 750);
+      const trainFull = nextScore >= GAME_GOAL;
+
+      if (trainFull && soundEnabled) {
+        // Train full: "tu tu!" as it sets off across the screen.
+        window.setTimeout(() => sfx.toot(), TRAIN_PARADE.start + 150);
       }
 
       timerRef.current = window.setTimeout(() => {
@@ -155,7 +157,8 @@ export function useTapGame<R extends GameRound>({
         }
 
         nextRound();
-      }, showAnswerFor);
+        // A full train first crosses the whole screen; the celebration waits for it.
+      }, trainFull ? Math.max(showAnswerFor, TRAIN_PARADE.start + TRAIN_PARADE.run + 250) : showAnswerFor);
       return;
     }
 

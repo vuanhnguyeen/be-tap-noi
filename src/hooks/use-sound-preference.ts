@@ -27,3 +27,12 @@ export function useAutoSpeakPreference() {
 
   return { autoSpeak, setAutoSpeak };
 }
+
+const MUSIC_KEY = "music-enabled";
+
+/** Quiet background music (on by default; the main sound switch also silences it). */
+export function useMusicPreference() {
+  const [musicEnabled, setMusicEnabled] = useStoredBoolean(MUSIC_KEY, true);
+
+  return { musicEnabled, setMusicEnabled };
+}

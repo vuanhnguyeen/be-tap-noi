@@ -263,9 +263,9 @@ index 0000000..1933c8e
 +        target={target}
 +        solved={solved}
 +        isPlaying={isPlaying}
-+        askLabel="Bé chạm khi thấy:"
++        askLabel="Ken chạm khi thấy:"
 +        solvedLabel="Bắt được rồi! Giỏi quá!"
-+        ariaVerb="bé tìm"
++        ariaVerb="Ken tìm"
 +        onReplay={() => say(target)}
 +      />
 +
@@ -352,10 +352,10 @@ index 993d321..c3bfaa4 100644
  import { LearningCard } from "@/components/learning-card";
  import { LearningControls } from "@/components/learning-controls";
 @@ -33,6 +34,7 @@ const GAMES = [
-   { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Bé tìm đúng ${GAME_GOAL} hình liền!` },
-   { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Bé bắt được ${GAME_GOAL} quả bóng!` },
-   { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Bé câu được ${GAME_GOAL} con cá!` },
-+  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Bé bắt được ${GAME_GOAL} bạn ló đầu!` },
+   { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Ken tìm đúng ${GAME_GOAL} hình liền!` },
+   { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Ken bắt được ${GAME_GOAL} quả bóng!` },
+   { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Ken câu được ${GAME_GOAL} con cá!` },
++  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Ken bắt được ${GAME_GOAL} bạn ló đầu!` },
  ] as const;
  
  type GameId = (typeof GAMES)[number]["id"];

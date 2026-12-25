@@ -4,7 +4,7 @@ export const alphabetTopic: Topic = {
   id: "topic-alphabet",
   slug: "bang-chu-cai",
   name: "Bảng chữ cái",
-  description: "Bé làm quen 29 chữ cái tiếng Việt.",
+  description: "Ken làm quen 29 chữ cái tiếng Việt.",
   coverImage: "/images/topic-covers/alphabet.svg",
   coverEmoji: "🔤",
   themeColor: "#EB83AD",

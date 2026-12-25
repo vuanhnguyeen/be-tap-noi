@@ -4,7 +4,7 @@ export const numbersTopic: Topic = {
   id: "topic-numbers",
   slug: "so",
   name: "Số",
-  description: "Bé học đếm và nhận diện số từ 0 đến 20.",
+  description: "Ken học đếm và nhận diện số từ 0 đến 20.",
   coverImage: "/images/topic-covers/numbers.svg",
   coverEmoji: "🔢",
   themeColor: "#7D91E8",

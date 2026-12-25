@@ -6,6 +6,7 @@ import { BackHomeButton } from "@/components/back-home-button";
 import { Burst, ConfettiRain } from "@/components/burst";
 import { LearningImage } from "@/components/learning-image";
 import { Mascot } from "@/components/mascot";
+import { MusicSwitch } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -309,6 +310,7 @@ export function AlbumClient() {
             <p className="parent-label">
               Cứ {5} sao (mỗi từ mới bé học hoặc chơi đúng) là mở 1 sticker. Kéo sticker ra ngoài tranh để gỡ.
             </p>
+            <MusicSwitch />
             <button type="button" className="parent-reset" onClick={() => save(placed.filter((entry) => entry.scene !== scene))}>
               Gỡ hết sticker khỏi tranh này
             </button>

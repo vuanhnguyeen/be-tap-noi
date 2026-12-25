@@ -31,3 +31,11 @@
 ## Clothing topic
 
 The 12 SVGs in `public/images/noto/clothing/` are from Google Noto Emoji `v2.038/svg`, Apache License 2.0. Exact source filenames are recorded in `public/images/noto/clothing/sources.json`.
+
+## Background music
+
+All three tracks are from OpenGameArt.org and released under CC0 (public domain); credit is not required but given here with thanks. They were converted to 128 kbps MP3, loudness-matched and given 0.6 s fades for the app; the original downloads are kept in `assets-src/music/` (not shipped).
+
+- `public/audio/music/happy-clappy-loop.mp3`: "Happy Clappy Loop" by OwlishMedia — https://opengameart.org/content/happy-clappy-loop — CC0.
+- `public/audio/music/kindy-song.mp3`: "Kindy Song (loop)" by LightSkin — https://opengameart.org/node/77338 — CC0.
+- `public/audio/music/children-activity.mp3`: "Children's Game Music 4 - Activity" by heartade — https://opengameart.org/node/126319 — CC0.

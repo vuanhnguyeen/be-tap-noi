@@ -3,6 +3,12 @@
 /** Correct answers in a row that earn a celebration. */
 export const GAME_GOAL = 5;
 
+/**
+ * When the 5th wagon is loaded, a big train crosses the screen before the celebration.
+ * `start` is the pause before it sets off, `run` how long the crossing takes (ms).
+ */
+export const TRAIN_PARADE = { start: 500, run: 3600 };
+
 export function shuffle<T>(list: T[]): T[] {
   const copy = [...list];
 

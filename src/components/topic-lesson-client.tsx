@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
 import { ModeSelector } from "@/components/mode-selector";
+import { MusicSwitch } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -333,6 +334,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               <input type="checkbox" checked={autoSpeak} onChange={(event) => setAutoSpeak(event.target.checked)} />
               <span>Tự đọc từ khi sang thẻ mới</span>
             </label>
+            <MusicSwitch />
             <button
               type="button"
               className="parent-reset"

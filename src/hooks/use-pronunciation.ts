@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LearningItem } from "@/types/learning";
+import { VOICE_EVENT } from "@/lib/background-music";
 
 type PlaybackLanguage = "vi" | "en";
 
@@ -251,6 +252,15 @@ export function usePronunciation(): UsePronunciationResult {
       stop();
     };
   }, [stop]);
+
+  // Let the background music dip while a word is being read aloud.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(VOICE_EVENT, { detail: isPlaying }));
+  }, [isPlaying]);
+
+  useEffect(() => () => {
+    window.dispatchEvent(new CustomEvent(VOICE_EVENT, { detail: false }));
+  }, []);
 
   return { play, playEnglish, stop, isPlaying, playingLanguage, isSupported };
 }

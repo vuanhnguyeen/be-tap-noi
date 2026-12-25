@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Nunito } from "next/font/google";
+import { BackgroundMusic } from "@/components/background-music";
 import { NoZoomGuard } from "@/components/no-zoom-guard";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" className={`${beVietnamPro.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NoZoomGuard />
+        <BackgroundMusic />
         {children}
       </body>
     </html>

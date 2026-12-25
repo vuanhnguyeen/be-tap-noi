@@ -260,7 +260,14 @@ body { color: var(--ink); background: #cdeeff; }
 .color-toys i:nth-child(2) { right: 2px; top: 6px; background: var(--blue); border-radius: 16px; transform: rotate(13deg); }
 .color-toys i:nth-child(3) { right: 12px; bottom: 2px; width: 48px; height: 48px; background: var(--sun); border-radius: 14px; transform: rotate(-10deg); }
 
-.home-footer { display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 30px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.home-footer { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding-top: 30px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.home-footer > span { display: inline-flex; align-items: center; gap: 6px; }
+.music-pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.85); color: var(--ink-soft); font: 800 14px var(--font-nunito), sans-serif; box-shadow: 0 3px 0 var(--edge-ink);
+}
+.music-pill svg { width: 18px; height: 18px; }
+.music-pill[aria-pressed="true"] { color: var(--grape-edge); }
 .home-footer svg { color: var(--pink-edge); fill: var(--pink); }
 
 @media (hover: hover) {
@@ -419,7 +426,7 @@ body { color: var(--ink); background: #cdeeff; }
 .trail-goal { position: absolute; right: -14px; top: 50%; width: 30px; height: 30px; transform: translateY(-50%); color: var(--sun-edge); fill: var(--sun); stroke-width: 2; }
 .trail-label { font: 800 14px var(--font-nunito), sans-serif; color: var(--ink-soft); }
 
-/* ---------- Game: Bé tìm hình ---------- */
+/* ---------- Game: Ken tìm hình ---------- */
 .quiz { display: flex; flex-direction: column; gap: 16px; }
 .quiz--loading { min-height: 480px; }
 .quiz-prompt { display: flex; align-items: center; gap: 8px; }
@@ -967,7 +974,8 @@ body { color: var(--ink); background: #cdeeff; }
 .train { position: relative; width: 100%; max-width: 440px; align-self: center; padding: 6px 0 8px; overflow: hidden; }
 .train-cars { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 3px; }
 .train[data-arrive="true"] .train-cars { animation: train-arrive 1100ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-.train[data-full="true"] .train-cars { animation: train-depart 1700ms cubic-bezier(0.55, 0, 0.9, 0.5) 800ms forwards; }
+/* Once full, the small train fades away while the big one crosses the screen. */
+.train[data-full="true"] .train-cars { animation: train-fade 400ms ease 300ms forwards; }
 .wagon { position: relative; flex: 1 1 0; min-width: 0; height: 64px; }
 .wagon::after { /* coupling to the next car */
   content: ""; position: absolute; right: -5px; bottom: 15px; width: 8px; height: 4px; border-radius: 2px; background: #5b4a69;
@@ -1008,7 +1016,43 @@ body { color: var(--ink); background: #cdeeff; }
   background: repeating-linear-gradient(90deg, #a07850 0 6px, transparent 6px 16px), linear-gradient(#8a7a96, #8a7a96) center / 100% 3px no-repeat;
 }
 @keyframes train-arrive { from { transform: translateX(-115%); } to { transform: translateX(0); } }
-@keyframes train-depart { 0% { transform: translateX(0); } 12% { transform: translateX(-6px); } 100% { transform: translateX(125%); } }
+@keyframes train-fade { to { opacity: 0; } }
+
+/* ---------- Big train crossing the screen ---------- */
+.parade {
+  --car: clamp(76px, 11vw, 118px);
+  position: fixed; left: 0; right: 0; top: 54%; z-index: 60; height: calc(var(--car) * 1.35);
+  transform: translateY(-50%); pointer-events: none; overflow: hidden;
+}
+.parade-rails {
+  position: absolute; left: 0; right: 0; bottom: 4px; height: 10px; border-radius: 5px;
+  background: repeating-linear-gradient(90deg, #a07850 0 9px, transparent 9px 24px), linear-gradient(#8a7a96, #8a7a96) center / 100% 4px no-repeat;
+  opacity: 0; animation: parade-rails calc(var(--parade-start) + var(--parade-run)) linear forwards;
+}
+.parade-mover {
+  position: absolute; left: 0; bottom: 10px; display: flex; align-items: flex-end;
+  transform: translate3d(-100%, 0, 0); will-change: transform; backface-visibility: hidden;
+  animation: parade-run var(--parade-run) cubic-bezier(0.42, 0, 0.58, 1) var(--parade-start) both;
+}
+.parade-cars { gap: calc(var(--car) * 0.06); }
+.parade-cars .wagon { flex: 0 0 var(--car); height: calc(var(--car) * 1.05); }
+.parade-cars .wagon::after { right: calc(var(--car) * -0.09); bottom: calc(var(--car) * 0.22); width: calc(var(--car) * 0.12); height: 6px; }
+.parade-cars .wagon-box { bottom: calc(var(--car) * 0.16); height: calc(var(--car) * 0.42); border-radius: 10px 10px 16px 16px; }
+.parade-cars .wagon-cargo { bottom: calc(var(--car) * 0.32); width: calc(var(--car) * 0.78); height: calc(var(--car) * 0.78); animation: none; }
+.parade-cars .wagon-wheels i { width: calc(var(--car) * 0.24); height: calc(var(--car) * 0.24); animation: wheel-spin 0.45s linear infinite; }
+.parade-cars .engine { flex: 0 0 calc(var(--car) * 1.7); height: calc(var(--car) * 1.2); }
+.parade-cars .engine svg { bottom: calc(var(--car) * 0.12); }
+.parade-cars .engine-wheels i { width: calc(var(--car) * 0.28); height: calc(var(--car) * 0.28); animation: wheel-spin 0.45s linear infinite; }
+.parade-cars .engine-smoke { top: calc(var(--car) * -0.12); width: calc(var(--car) * 0.3); height: calc(var(--car) * 0.3); }
+.parade-cars .engine-smoke i { width: calc(var(--car) * 0.2); height: calc(var(--car) * 0.2); animation-duration: 0.9s; }
+.parade-toot {
+  position: absolute; right: calc(var(--car) * -0.3); top: calc(var(--car) * -0.55); z-index: 2; padding: 6px 14px; border-radius: 999px;
+  background: #fff; color: var(--red-edge); font: 900 clamp(18px, 3vw, 26px) var(--font-nunito), sans-serif; white-space: nowrap;
+  box-shadow: 0 4px 0 var(--edge-ink); transform: rotate(-6deg);
+}
+@keyframes parade-run { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(100vw, 0, 0); } }
+@keyframes parade-rails { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .parade { display: none; } }
 @keyframes cargo-drop { from { opacity: 0; transform: translate(-50%, -40px) scale(0.5); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 @keyframes wheel-spin { to { transform: rotate(360deg); } }
 @keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-26px, -34px) scale(1.6); } }

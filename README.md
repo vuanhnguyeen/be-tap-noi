@@ -1,4 +1,4 @@
-# Bé Tập Nói
+# Ken Tập Nói
 
 Website học nói tiếng Việt dành cho trẻ nhỏ (khoảng 2 tuổi), thiết kế cực kỳ đơn giản, nút lớn, chữ lớn, thao tác trực quan.
 
