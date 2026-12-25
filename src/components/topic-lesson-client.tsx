@@ -12,7 +12,6 @@ import { EmptyState } from "@/components/empty-state";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
 import { ModeSelector } from "@/components/mode-selector";
-import { MusicSwitch } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -334,7 +333,6 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               <input type="checkbox" checked={autoSpeak} onChange={(event) => setAutoSpeak(event.target.checked)} />
               <span>Tự đọc từ khi sang thẻ mới</span>
             </label>
-            <MusicSwitch />
             <button
               type="button"
               className="parent-reset"
@@ -355,7 +353,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
           title={celebration === "topic" ? "Giỏi quá!" : "Siêu quá!"}
           message={
             celebration === "topic"
-              ? `Bé đã xem hết ${topic.items.length} từ ${topic.name.toLowerCase()}!`
+              ? `Ken đã xem hết ${topic.items.length} từ ${topic.name.toLowerCase()}!`
               : GAMES.find((game) => game.id === celebration)?.done ?? ""
           }
           replayLabel={celebration === "topic" ? "Học lại" : "Chơi tiếp"}

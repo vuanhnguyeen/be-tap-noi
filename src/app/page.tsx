@@ -1,12 +1,11 @@
 import { Heart } from "lucide-react";
 import { HomeHeaderActions } from "@/components/home-header-actions";
 import { HomeMascot } from "@/components/home-mascot";
-import { MusicPill } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { TopicGrid } from "@/components/topic-grid";
 import { TOPICS } from "@/data/topics";
 
-const TITLE = "Bé Tập Nói";
+const TITLE = "Ken Tập Nói";
 
 export default function HomePage() {
   return (
@@ -29,10 +28,7 @@ export default function HomePage() {
         <TopicGrid topics={TOPICS} />
       </section>
 
-      <footer className="home-footer">
-        <span><Heart size={15} aria-hidden="true" /> Cùng ba mẹ, bé học thật vui.</span>
-        <MusicPill />
-      </footer>
+      <footer className="home-footer"><Heart size={15} aria-hidden="true" /> Cùng ba mẹ, Ken học thật vui.</footer>
     </main>
   );
 }

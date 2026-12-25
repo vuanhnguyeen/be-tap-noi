@@ -6,7 +6,6 @@ import { BackHomeButton } from "@/components/back-home-button";
 import { Burst, ConfettiRain } from "@/components/burst";
 import { LearningImage } from "@/components/learning-image";
 import { Mascot } from "@/components/mascot";
-import { MusicSwitch } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
@@ -69,7 +68,7 @@ function makePlacement(sticker: Sticker, scene: SceneId, others: PlacedSticker[]
 type Drag = { key: string; pointerId: number; startX: number; startY: number; moved: boolean };
 
 /**
- * "Album của bé": every few stars unlock a new sticker. Tap a sticker in the tray to stick
+ * "Album của Ken": every few stars unlock a new sticker. Tap a sticker in the tray to stick
  * it on the farm or ocean picture, drag it around, tap it to hear its name, or drag it off
  * the picture to take it back.
  */
@@ -207,7 +206,7 @@ export function AlbumClient() {
           <Mascot mood="talking" className="album-mascot" />
           <div className="album-progress-text">
             <b>
-              {toNext === null ? "Bé có đủ sticker rồi!" : `Thêm ${toNext} ⭐ nữa là có sticker mới!`}
+              {toNext === null ? "Ken có đủ sticker rồi!" : `Thêm ${toNext} ⭐ nữa là có sticker mới!`}
             </b>
             <span className="album-progress-track">
               <span style={{ width: `${toNext === null ? 100 : ((5 - toNext) / 5) * 100}%` }} />
@@ -278,7 +277,7 @@ export function AlbumClient() {
           {!onPage.length ? <span className="album-empty">Chạm sticker bên dưới để dán vào tranh nhé!</span> : null}
         </div>
 
-        <div className="sticker-tray" aria-label="Sticker của bé">
+        <div className="sticker-tray" aria-label="Sticker của Ken">
           {unlockedStickers.map((sticker) => {
             const used = onPage.some((entry) => entry.sticker === sticker.id);
 
@@ -308,9 +307,8 @@ export function AlbumClient() {
           <summary><SlidersHorizontal aria-hidden="true" /> Dành cho ba mẹ <ChevronDown aria-hidden="true" /></summary>
           <div className="parent-panel-body">
             <p className="parent-label">
-              Cứ {5} sao (mỗi từ mới bé học hoặc chơi đúng) là mở 1 sticker. Kéo sticker ra ngoài tranh để gỡ.
+              Cứ {5} sao (mỗi từ mới Ken học hoặc chơi đúng) là mở 1 sticker. Kéo sticker ra ngoài tranh để gỡ.
             </p>
-            <MusicSwitch />
             <button type="button" className="parent-reset" onClick={() => save(placed.filter((entry) => entry.scene !== scene))}>
               Gỡ hết sticker khỏi tranh này
             </button>
@@ -333,7 +331,7 @@ export function AlbumClient() {
             </div>
             <h2 id="new-sticker-title">Sticker mới!</h2>
             <p>
-              <Star aria-hidden="true" className="inline-star" /> Bé được {newStickers.length > 1 ? `${newStickers.length} sticker` : "1 sticker"} nè!
+              <Star aria-hidden="true" className="inline-star" /> Ken được {newStickers.length > 1 ? `${newStickers.length} sticker` : "1 sticker"} nè!
             </p>
             <div className="celebrate-actions">
               <button

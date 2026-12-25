@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Nunito } from "next/font/google";
-import { BackgroundMusic } from "@/components/background-music";
 import { NoZoomGuard } from "@/components/no-zoom-guard";
 import "./globals.css";
 
@@ -17,7 +16,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Bé Tập Nói Tiếng Việt",
+  title: "Ken Tập Nói Tiếng Việt",
   description: "Website học nói tiếng Việt đơn giản cho trẻ nhỏ.",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -27,10 +26,10 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/icon-192.svg", type: "image/svg+xml" }],
   },
-  applicationName: "Bé Tập Nói",
+  applicationName: "Ken Tập Nói",
   appleWebApp: {
     capable: true,
-    title: "Bé Tập Nói",
+    title: "Ken Tập Nói",
     statusBarStyle: "default",
   },
 };
@@ -50,7 +49,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" className={`${beVietnamPro.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NoZoomGuard />
-        <BackgroundMusic />
         {children}
       </body>
     </html>
