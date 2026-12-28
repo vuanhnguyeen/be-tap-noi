@@ -59,7 +59,7 @@ export function PuzzleGame(props: TapGameProps) {
         isPlaying={isPlaying}
         askLabel="Mảnh nào ghép vào đây?"
         solvedLabel="Ghép đúng rồi!"
-        ariaVerb="bé ghép"
+        ariaVerb="Ken ghép"
         onReplay={() => say(target)}
       />
 

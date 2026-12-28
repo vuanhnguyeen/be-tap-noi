@@ -151,7 +151,7 @@ export function TorchGame({ items, soundEnabled, isPlaying, play, stop, onCorrec
   return (
     <div className="torch" data-done={done}>
       <MascotBubble
-        label={done ? "Tìm được hết rồi!" : "Bé soi đèn tìm bạn nhé"}
+        label={done ? "Tìm được hết rồi!" : "Ken soi đèn tìm bạn nhé"}
         word={done ? "Giỏi quá!" : left === hiders.length ? `Có ${left} bạn trốn` : `Còn ${left} bạn`}
         mood={done ? "happy" : isPlaying ? "talking" : "idle"}
       />

@@ -4,7 +4,7 @@ export const familyTopic: Topic = {
   id: "topic-family",
   slug: "gia-dinh",
   name: "Gia đình",
-  description: "Bé học gọi tên những người thân trong gia đình.",
+  description: "Ken học gọi tên những người thân trong gia đình.",
   coverImage: "/images/noto/topic-covers/family.svg",
   coverEmoji: "👨‍👩‍👧‍👦",
   themeColor: "#58BE94",
@@ -17,7 +17,7 @@ export const familyTopic: Topic = {
     { id: "family-older-brother", name: "Anh", speechText: "Anh", audio: "/audio/family/hoai-my/family-older-brother.mp3", image: "/images/family/older-brother.svg" },
     { id: "family-older-sister", name: "Chị", speechText: "Chị", audio: "/audio/family/hoai-my/family-older-sister.mp3", image: "/images/family/older-sister.svg" },
     { id: "family-younger-brother", name: "Em trai", speechText: "Em trai", audio: "/audio/family/hoai-my/family-younger-brother.mp3", image: "/images/family/younger-brother.svg" },
-    { id: "family-younger-sister", name: "Em bé", speechText: "Em bé", audio: "/audio/family/hoai-my/family-younger-sister.mp3", image: "/images/family/younger-sister.svg" },
+    { id: "family-younger-sister", name: "Em Ken", speechText: "Em Ken", audio: "/audio/family/hoai-my/family-younger-sister.mp3", image: "/images/family/younger-sister.svg" },
     { id: "family-aunt", name: "Cô", speechText: "Cô", audio: "/audio/family/hoai-my/family-aunt.mp3", image: "/images/family/aunt.svg" },
   ],
 };

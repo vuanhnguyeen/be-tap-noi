@@ -4,7 +4,7 @@ export const actionsTopic: Topic = {
   id: "topic-actions",
   slug: "hanh-dong",
   name: "Hành động",
-  description: "Bé học các động từ quen thuộc mỗi ngày.",
+  description: "Ken học các động từ quen thuộc mỗi ngày.",
   coverImage: "/images/noto/topic-covers/actions.svg",
   coverEmoji: "🏃",
   themeColor: "#42BEC9",

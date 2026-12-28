@@ -132,9 +132,9 @@ export function FishGame(props: TapGameProps) {
         target={target}
         solved={solved}
         isPlaying={isPlaying}
-        askLabel="Bé câu con cá có:"
-        solvedLabel="Tõm! Bé câu được rồi!"
-        ariaVerb="bé câu con cá có"
+        askLabel="Ken câu con cá có:"
+        solvedLabel="Tõm! Ken câu được rồi!"
+        ariaVerb="Ken câu con cá có"
         onReplay={() => say(target)}
       />
 

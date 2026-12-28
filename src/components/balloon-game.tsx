@@ -74,9 +74,9 @@ export function BalloonGame(props: TapGameProps) {
         target={target}
         solved={solved}
         isPlaying={isPlaying}
-        askLabel="Bé bắt quả bóng có:"
-        solvedLabel="Bụp! Bé bắt được rồi!"
-        ariaVerb="bé bắt bóng có"
+        askLabel="Ken bắt quả bóng có:"
+        solvedLabel="Bụp! Ken bắt được rồi!"
+        ariaVerb="Ken bắt bóng có"
         onReplay={() => say(target)}
       />
 

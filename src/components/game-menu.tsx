@@ -13,7 +13,7 @@ type GameMenuProps = {
 export function GameMenu({ onPick }: GameMenuProps) {
   return (
     <div className="game-menu">
-      <MascotBubble label="Bông có nhiều trò lắm!" word="Bé muốn chơi gì?" mood="talking" />
+      <MascotBubble label="Bông có nhiều trò lắm!" word="Ken muốn chơi gì?" mood="talking" />
       <div className="game-tiles">
         {GAMES.map(({ id, label, icon: Icon, color }, index) => (
           <button

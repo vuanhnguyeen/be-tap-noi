@@ -4,7 +4,7 @@ export const foodsTopic: Topic = {
   id: "topic-foods",
   slug: "do-an",
   name: "Đồ ăn",
-  description: "Bé học tên các món ăn và thực phẩm gần gũi.",
+  description: "Ken học tên các món ăn và thực phẩm gần gũi.",
   coverImage: "/images/noto/topic-covers/foods.svg",
   coverEmoji: "🍚",
   themeColor: "#F3A261",

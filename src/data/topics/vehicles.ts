@@ -4,7 +4,7 @@ export const vehiclesTopic: Topic = {
   id: "topic-vehicles",
   slug: "phuong-tien",
   name: "Phương tiện",
-  description: "Nhiều phương tiện để bé nhận diện.",
+  description: "Nhiều phương tiện để Ken nhận diện.",
   coverImage: "/images/noto/vehicles/car.svg",
   coverEmoji: "🚗",
   themeColor: "#63A8E8",

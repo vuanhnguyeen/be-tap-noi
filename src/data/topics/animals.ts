@@ -4,7 +4,7 @@ export const animalsTopic: Topic = {
   id: "topic-animals",
   slug: "con-vat",
   name: "Con vật",
-  description: "Bé gọi tên thật nhiều bạn động vật quen thuộc.",
+  description: "Ken gọi tên thật nhiều bạn động vật quen thuộc.",
   coverImage: "/images/noto/animals/cat.svg",
   coverEmoji: "🐱",
   themeColor: "#B3C64E",

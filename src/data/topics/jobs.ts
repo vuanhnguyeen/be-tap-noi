@@ -4,7 +4,7 @@ export const jobsTopic: Topic = {
   id: "topic-jobs",
   slug: "nghe-nghiep",
   name: "Nghề nghiệp",
-  description: "Bé làm quen với nhiều nghề nghiệp hơn.",
+  description: "Ken làm quen với nhiều nghề nghiệp hơn.",
   coverImage: "/images/noto/jobs/doctor.svg",
   coverEmoji: "👩‍⚕️",
   themeColor: "#CE85CB",

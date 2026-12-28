@@ -145,9 +145,9 @@ export function PeekGame(props: TapGameProps) {
         target={target}
         solved={solved}
         isPlaying={isPlaying}
-        askLabel="Bé chạm khi thấy:"
+        askLabel="Ken chạm khi thấy:"
         solvedLabel="Bắt được rồi! Giỏi quá!"
-        ariaVerb="bé tìm"
+        ariaVerb="Ken tìm"
         onReplay={() => say(target)}
       />
 

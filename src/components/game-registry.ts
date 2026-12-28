@@ -16,13 +16,13 @@ import { GAME_GOAL } from "@/lib/game-round";
  */
 export const GAMES = [
   { id: "bubbles", label: "Bong bóng", icon: Droplets, color: "orange", Game: BubbleGame, done: null },
-  { id: "bath", label: "Tắm bọt", icon: Bath, color: "aqua", Game: BathGame, done: `Bé tắm sạch cho ${GAME_GOAL} bạn!` },
-  { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Bé tìm đúng ${GAME_GOAL} hình liền!` },
-  { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Bé bắt được ${GAME_GOAL} quả bóng!` },
-  { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Bé câu được ${GAME_GOAL} con cá!` },
-  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Bé bắt được ${GAME_GOAL} bạn ló đầu!` },
-  { id: "torch", label: "Đèn pin", icon: Flashlight, color: "night", Game: TorchGame, done: "Bé tìm được hết các bạn!" },
-  { id: "puzzle", label: "Ghép hình", icon: Puzzle, color: "lime", Game: PuzzleGame, done: `Bé ghép đúng ${GAME_GOAL} hình!` },
+  { id: "bath", label: "Tắm bọt", icon: Bath, color: "aqua", Game: BathGame, done: `Ken tắm sạch cho ${GAME_GOAL} bạn!` },
+  { id: "play", label: "Tìm hình", icon: Search, color: "pink", Game: QuizGame, done: `Ken tìm đúng ${GAME_GOAL} hình liền!` },
+  { id: "balloon", label: "Bóng bay", icon: Balloon, color: "blue", Game: BalloonGame, done: `Ken bắt được ${GAME_GOAL} quả bóng!` },
+  { id: "fish", label: "Câu cá", icon: Fish, color: "teal", Game: FishGame, done: `Ken câu được ${GAME_GOAL} con cá!` },
+  { id: "peek", label: "Ló đầu", icon: Rabbit, color: "grape", Game: PeekGame, done: `Ken bắt được ${GAME_GOAL} bạn ló đầu!` },
+  { id: "torch", label: "Đèn pin", icon: Flashlight, color: "night", Game: TorchGame, done: "Ken tìm được hết các bạn!" },
+  { id: "puzzle", label: "Ghép hình", icon: Puzzle, color: "lime", Game: PuzzleGame, done: `Ken ghép đúng ${GAME_GOAL} hình!` },
 ] as const;
 
 export type GameInfo = (typeof GAMES)[number];

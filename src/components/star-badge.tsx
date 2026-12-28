@@ -14,7 +14,7 @@ export function StarBadge({ value, bumpKey = 0 }: StarBadgeProps) {
   const shown = value ?? total;
 
   return (
-    <span className="star-badge" aria-label={`Bé có ${shown} ngôi sao`} data-bump={bumpKey % 2} key={bumpKey}>
+    <span className="star-badge" aria-label={`Ken có ${shown} ngôi sao`} data-bump={bumpKey % 2} key={bumpKey}>
       <Star aria-hidden="true" />
       <b>{shown}</b>
     </span>

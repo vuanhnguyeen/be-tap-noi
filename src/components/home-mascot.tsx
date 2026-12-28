@@ -7,9 +7,9 @@ import { useSoundPreference } from "@/hooks/use-sound-preference";
 import { sfx } from "@/lib/sfx";
 
 const GREETINGS = [
-  "Chào bé! Hôm nay mình học gì nào?",
-  "Bé chọn một hình thật xinh nhé!",
-  "Bé giỏi quá! Chơi tiếp nào!",
+  "Chào Ken! Hôm nay mình học gì nào?",
+  "Ken chọn một hình thật xinh nhé!",
+  "Ken giỏi quá! Chơi tiếp nào!",
   "Hihi, Bông nhột quá!",
 ];
 

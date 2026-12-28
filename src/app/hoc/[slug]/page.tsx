@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/hoc/[slug]">): Pr
   }
 
   return {
-    title: `${topic.name} | Bé Tập Nói`,
+    title: `${topic.name} | Ken Tập Nói`,
     description: topic.description,
   };
 }

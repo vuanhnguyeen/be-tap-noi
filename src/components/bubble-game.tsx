@@ -116,7 +116,7 @@ export function BubbleGame({ items, soundEnabled, isPlaying, play, stop, onCorre
   return (
     <div className="bubbles">
       <MascotBubble
-        label={pops ? "Lại nào! Chạm tiếp nhé" : "Bé chạm bong bóng nào!"}
+        label={pops ? "Lại nào! Chạm tiếp nhé" : "Ken chạm bong bóng nào!"}
         word={lastWord ? lastWord.name : "Bụp bụp!"}
         mood={isPlaying ? "talking" : pops ? "happy" : "idle"}
       />

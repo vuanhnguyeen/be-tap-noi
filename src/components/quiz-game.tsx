@@ -20,7 +20,7 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
   return { id, ...pickChoices(length, previousTarget, 3) };
 }
 
-/** "Bé tìm hình": hear a word, tap the matching picture. No fail states — just try again. */
+/** "Ken tìm hình": hear a word, tap the matching picture. No fail states — just try again. */
 export function QuizGame(props: TapGameProps) {
   const { items, isPlaying } = props;
   const { round, target, wrong, solved, score, say, choose, cargo, trips } = useTapGame({
@@ -41,9 +41,9 @@ export function QuizGame(props: TapGameProps) {
         target={target}
         solved={solved}
         isPlaying={isPlaying}
-        askLabel="Bé tìm giúp Bông nhé:"
+        askLabel="Ken tìm giúp Bông nhé:"
         solvedLabel="Đúng rồi! Giỏi quá!"
-        ariaVerb="bé tìm"
+        ariaVerb="Ken tìm"
         onReplay={() => say(target)}
       />
 

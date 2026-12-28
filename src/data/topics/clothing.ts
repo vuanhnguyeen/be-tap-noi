@@ -4,7 +4,7 @@ export const clothingTopic: Topic = {
   id: "topic-clothing",
   slug: "quan-ao",
   name: "Quần áo",
-  description: "Bé gọi tên quần áo và những món đồ mặc hằng ngày.",
+  description: "Ken gọi tên quần áo và những món đồ mặc hằng ngày.",
   coverImage: "/images/noto/clothing/shirt.svg",
   themeColor: "#91A57C",
   items: [

@@ -235,7 +235,7 @@ export function BathGame(props: TapGameProps) {
   return (
     <div className="bath" data-solved={solved}>
       <MascotBubble
-        label={solved ? "Sạch bong rồi!" : "Bé chà sạch bọt nào!"}
+        label={solved ? "Sạch bong rồi!" : "Ken chà sạch bọt nào!"}
         word={solved ? target.name : "Ai trốn trong bọt?"}
         mood={solved ? "happy" : isPlaying ? "talking" : "idle"}
         isPlaying={isPlaying}
