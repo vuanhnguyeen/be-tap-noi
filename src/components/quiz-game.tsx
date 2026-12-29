@@ -23,7 +23,7 @@ function makeRound(length: number, previousTarget: number | null, id: number): R
 /** "Ken tìm hình": hear a word, tap the matching picture. No fail states — just try again. */
 export function QuizGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, solved, score, say, choose, cargo, trips } = useTapGame({
+  const { round, target, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: sfx.yay,
@@ -52,18 +52,17 @@ export function QuizGame(props: TapGameProps) {
           const option = items[optionIndex];
           const state = solved && optionIndex === round.target
             ? "right"
-            : wrong.includes(optionIndex)
-              ? "wrong"
-              : solved
+            : solved
                 ? "faded"
                 : "idle";
 
           return (
             <button
-              key={option.id}
+              key={`${option.id}-${wobble?.index === optionIndex ? wobble.key : 0}`}
               type="button"
               className="quiz-tile"
               data-state={state}
+              data-wobble={wobble?.index === optionIndex}
               style={{ "--n": position } as CSSProperties}
               onClick={() => choose(optionIndex)}
               aria-label={option.name}

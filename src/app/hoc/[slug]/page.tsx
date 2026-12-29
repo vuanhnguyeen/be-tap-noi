@@ -31,5 +31,5 @@ export default async function TopicPage({ params }: PageProps<"/hoc/[slug]">) {
     notFound();
   }
 
-  return <TopicLessonClient topic={topic} />;
+  return <TopicLessonClient key={topic.id} topic={topic} />;
 }

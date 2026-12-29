@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStoredString } from "@/lib/local-store";
 import type { LearningItem, LearningMode } from "@/types/learning";
 import {
@@ -26,17 +26,36 @@ type UseLearningSessionResult = {
   restart: () => void;
 };
 
-export function useLearningSession(items: LearningItem[]): UseLearningSessionResult {
+export function useLearningSession(items: LearningItem[], topicKey?: string): UseLearningSessionResult {
   const [storedMode, setStoredMode] = useStoredString(STORAGE_KEY, "sequential");
+  const [savedItemId, setSavedItemId] = useStoredString(`learning-position:${topicKey ?? "unused"}`, "");
   const mode: LearningMode = storedMode === "random" ? "random" : "sequential";
   const [sequentialIndex, setSequentialIndex] = useState(0);
   const [randomState, setRandomState] = useState<RandomSessionState>(() => createRandomSession(items.length, 0));
+  const [restored, setRestored] = useState(false);
+  const didRestore = useRef(false);
+
+  useEffect(() => {
+    if (didRestore.current) return;
+    didRestore.current = true;
+    const savedIndex = topicKey ? items.findIndex((item) => item.id === savedItemId) : -1;
+    if (savedIndex >= 0) {
+      setSequentialIndex(savedIndex);
+      setRandomState(createRandomSession(items.length, savedIndex));
+    }
+    setRestored(true);
+  }, [items, savedItemId, topicKey]);
 
   const currentIndex = useMemo(() => {
     return getCurrentIndex(mode, sequentialIndex, randomState);
   }, [mode, sequentialIndex, randomState]);
 
   const currentItem = items[currentIndex] ?? items[0];
+
+  useEffect(() => {
+    if (!restored || !topicKey || !currentItem || savedItemId === currentItem.id) return;
+    setSavedItemId(currentItem.id);
+  }, [currentItem, restored, savedItemId, setSavedItemId, topicKey]);
 
   const setMode = (nextMode: LearningMode) => {
     setStoredMode(nextMode);

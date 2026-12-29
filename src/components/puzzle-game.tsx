@@ -36,7 +36,7 @@ function Half({ item, side }: { item: LearningItem; side: "left" | "right" }) {
  */
 export function PuzzleGame(props: TapGameProps) {
   const { items, isPlaying } = props;
-  const { round, target, wrong, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
+  const { round, target, wobble, solved, score, say, choose, cargo, trips } = useTapGame({
     ...props,
     makeRound,
     successSound: () => {
@@ -80,7 +80,7 @@ export function PuzzleGame(props: TapGameProps) {
           const option = items[optionIndex];
           const state = solved
             ? optionIndex === round.target ? "used" : "faded"
-            : wrong.includes(optionIndex) ? "wrong" : "idle";
+            : "idle";
 
           return (
             <button

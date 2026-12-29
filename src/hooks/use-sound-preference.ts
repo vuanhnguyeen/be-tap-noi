@@ -30,9 +30,9 @@ export function useAutoSpeakPreference() {
 
 const MUSIC_KEY = "music-enabled";
 
-/** Quiet background music (on by default; the main sound switch also silences it). */
+/** Optional quiet background music; off by default, and the main sound switch silences it too. */
 export function useMusicPreference() {
-  const [musicEnabled, setMusicEnabled] = useStoredBoolean(MUSIC_KEY, true);
+  const [musicEnabled, setMusicEnabled] = useStoredBoolean(MUSIC_KEY, false);
 
   return { musicEnabled, setMusicEnabled };
 }

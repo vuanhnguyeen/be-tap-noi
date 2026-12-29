@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { BookOpen, ChevronDown, Gamepad2, SlidersHorizontal } from "lucide-react";
 import type { Topic } from "@/types/learning";
@@ -9,17 +9,20 @@ import { Celebration } from "@/components/celebration";
 import { GameBar, GameMenu } from "@/components/game-menu";
 import { GAMES, type GameId, isGameId, suggestGames } from "@/components/game-registry";
 import { EmptyState } from "@/components/empty-state";
+import { LearningBreak } from "@/components/learning-break";
 import { LearningCard } from "@/components/learning-card";
 import { LearningControls } from "@/components/learning-controls";
 import { ModeSelector } from "@/components/mode-selector";
+import { MusicSwitch } from "@/components/music-switch";
 import { SkyBackdrop } from "@/components/sky-backdrop";
 import { SoundToggle } from "@/components/sound-toggle";
 import { StarBadge } from "@/components/star-badge";
 import { useLearningSession } from "@/hooks/use-learning-session";
 import { usePronunciation } from "@/hooks/use-pronunciation";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { useAutoSpeakPreference, useSoundPreference } from "@/hooks/use-sound-preference";
 import { useTopicStars } from "@/hooks/use-stars";
-import { useStoredString } from "@/lib/local-store";
+import { readStored, useStoredString } from "@/lib/local-store";
 import { hasUserActivation, sfx } from "@/lib/sfx";
 
 type TopicLessonClientProps = {
@@ -36,7 +39,11 @@ const TAB_STORAGE_KEY = "lesson-tab";
 export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   const { soundEnabled, toggleSound } = useSoundPreference();
   const { autoSpeak, setAutoSpeak } = useAutoSpeakPreference();
-  const { currentItem, progressLabel, mode, next, previous, setMode, restart } = useLearningSession(topic.items);
+  const { reducedMotion, setReducedMotion } = useReducedMotionPreference();
+  const [lastTopic, setLastTopic] = useStoredString("last-topic", topic.slug);
+  const [savedSeen, setSavedSeen] = useStoredString(`topic-seen:${topic.slug}`, "[]");
+  const [savedBreakAt, setSavedBreakAt] = useStoredString(`topic-break-at:${topic.slug}`, "0");
+  const { currentItem, progressLabel, mode, next, previous, setMode, restart } = useLearningSession(topic.items, topic.slug);
   const { play, playEnglish, stop, isPlaying, playingLanguage, isSupported } = usePronunciation();
   const stars = useTopicStars(topic.slug);
 
@@ -51,10 +58,23 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   const [burstKey, setBurstKey] = useState(0);
   const [starKey, setStarKey] = useState(0);
   const [sessionId, setSessionId] = useState(0);
-  const [seen, setSeen] = useState<string[]>([]);
+  const seen = useMemo(() => {
+    try {
+      const parsed: unknown = JSON.parse(savedSeen);
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  }, [savedSeen]);
   const [celebration, setCelebration] = useState<CelebrationKind>(null);
+  const [breakTime, setBreakTime] = useState(false);
+  const lastBreakAt = Number.parseInt(savedBreakAt, 10) || 0;
   const celebratedRef = useRef(false);
   const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (lastTopic !== topic.slug) setLastTopic(topic.slug);
+  }, [lastTopic, setLastTopic, topic.slug]);
 
   const playCurrent = useCallback(async () => {
     if (!soundEnabled) {
@@ -110,12 +130,20 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
   // Every time a card arrives: count it, maybe earn a star, and say the word.
   useEffect(() => {
-    if (tab !== "learn" || celebration) {
+    if (tab !== "learn" || celebration || breakTime) {
       return;
     }
 
     const timer = window.setTimeout(() => {
-      setSeen((list) => (list.includes(currentItem.id) ? list : [...list, currentItem.id]));
+      const savedItems = (() => {
+        try {
+          const parsed: unknown = JSON.parse(readStored(`topic-seen:${topic.slug}`) ?? "[]");
+          return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+        } catch {
+          return [];
+        }
+      })();
+      if (!savedItems.includes(currentItem.id)) setSavedSeen(JSON.stringify([...savedItems, currentItem.id]));
       const freshStar = stars.earn(currentItem.id);
 
       if (freshStar) {
@@ -129,7 +157,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per card arrival
-  }, [currentItem.id, tab, sessionId]);
+  }, [breakTime, currentItem.id, tab, sessionId]);
 
   // Seen every word in this topic: time to party.
   useEffect(() => {
@@ -141,6 +169,8 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
     const timer = window.setTimeout(() => {
       stop();
       setCelebration("topic");
+      setSavedSeen("[]");
+      setSavedBreakAt("0");
 
       if (soundEnabled) {
         sfx.fanfare();
@@ -148,10 +178,17 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
     }, 1500);
 
     return () => window.clearTimeout(timer);
-  }, [seen.length, soundEnabled, stop, topic.items.length]);
+  }, [seen.length, setSavedBreakAt, setSavedSeen, soundEnabled, stop, topic.items.length]);
 
   useEffect(() => {
-    if (tab !== "learn" || celebration) {
+    if (tab !== "learn" || celebration || breakTime || seen.length >= topic.items.length || seen.length < lastBreakAt + 5) return;
+    setSavedBreakAt(String(seen.length));
+    setBreakTime(true);
+    stop();
+  }, [breakTime, celebration, lastBreakAt, seen.length, setSavedBreakAt, stop, tab, topic.items.length]);
+
+  useEffect(() => {
+    if (tab !== "learn" || celebration || breakTime) {
       return;
     }
 
@@ -169,7 +206,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [celebration, handleNext, handlePrevious, tab]);
+  }, [breakTime, celebration, handleNext, handlePrevious, tab]);
 
   const switchTab = (nextTab: View) => {
     if (nextTab === tab) {
@@ -200,6 +237,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
   };
 
   const openGame = (game: GameId) => {
+    setBreakTime(false);
     setCelebration(null);
     setTab(game);
   };
@@ -208,7 +246,9 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
     stop();
     restart();
     setDirection("next");
-    setSeen([]);
+    setSavedSeen("[]");
+    setBreakTime(false);
+    setSavedBreakAt("0");
     celebratedRef.current = false;
     setSessionId((id) => id + 1);
     setCelebration(null);
@@ -230,7 +270,7 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
         const startX = touchStartXRef.current;
         touchStartXRef.current = null;
 
-        if (startX === null || tab !== "learn" || celebration) {
+        if (startX === null || tab !== "learn" || celebration || breakTime) {
           return;
         }
 
@@ -333,6 +373,11 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
               <input type="checkbox" checked={autoSpeak} onChange={(event) => setAutoSpeak(event.target.checked)} />
               <span>Tự đọc từ khi sang thẻ mới</span>
             </label>
+            <label className="parent-switch">
+              <input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} />
+              <span>Giảm chuyển động và hiệu ứng</span>
+            </label>
+            <MusicSwitch />
             <button
               type="button"
               className="parent-reset"
@@ -346,6 +391,8 @@ export function TopicLessonClient({ topic }: TopicLessonClientProps) {
           </div>
         </details>
       </section>
+
+      {breakTime ? <LearningBreak onContinue={() => setBreakTime(false)} /> : null}
 
       {celebration ? (
         <Celebration

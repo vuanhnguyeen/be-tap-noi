@@ -169,7 +169,7 @@ export function useTapGame<R extends GameRound>({
     }
 
     if (soundEnabled) {
-      sfx.oops();
+      sfx.pop();
     }
 
     say(target, 420);
